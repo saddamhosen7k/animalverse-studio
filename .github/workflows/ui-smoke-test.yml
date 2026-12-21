@@ -266,11 +266,11 @@ jobs:
             // Viral 45-second validation: exactly three 15-second scenes; reject one-scene shorts.
             const viral45Breakdown=[
               'SCENE 01 — Viral 45s opening','CHARACTER IDS: CHAR-001','VOICE IDS: VOICE-001','LOCATION ID: LOC-001',
-              'DURATION: EXACTLY 15 SECONDS','ACTION: SHERU BHAI enters the village square.',
+              'DURATION: EXACTLY 15 SECONDS','ACTION: SHERU BHAI enters the village square.','DIALOGUE: NONE',
               'SCENE 02 — Viral 45s escalation','CHARACTER IDS: CHAR-001','VOICE IDS: VOICE-001','LOCATION ID: LOC-001',
-              'DURATION: EXACTLY 15 SECONDS','ACTION: SHERU BHAI notices a silver key on the table.',
+              'DURATION: EXACTLY 15 SECONDS','ACTION: SHERU BHAI notices a silver key on the table.','DIALOGUE: NONE',
               'SCENE 03 — Viral 45s payoff','CHARACTER IDS: CHAR-001','VOICE IDS: VOICE-001','LOCATION ID: LOC-001',
-              'DURATION: EXACTLY 15 SECONDS','ACTION: SHERU BHAI returns the key and smiles.'
+              'DURATION: EXACTLY 15 SECONDS','ACTION: SHERU BHAI returns the key and smiles.','DIALOGUE: NONE'
             ].join('\n');
             await page.evaluate(()=>window.confirm=()=>true);
             await page.locator('#storyTab').click();
