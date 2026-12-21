@@ -705,14 +705,16 @@ jobs:
             await qa.locator('#copyVideo').click();
             if(!(await qa.locator('#toast').innerText()).includes('COPY BLOCKED')) throw new Error('Prompt over 5,000 characters was not blocked');
             console.log('PASS: VIDEO PROMPT SIZE GUARD — copying a 5,001-character prompt is blocked');
-            // Wait for the prompt autosave to settle before taking the malformed-backup baseline.
+            // Wait until the editor's input/save cycle and any queued browser events have fully settled.
             await qa.waitForFunction(()=>{const d=JSON.parse(localStorage.getItem('animalverseStudio_premium_v2')||'{}');const e=d.episodes?.find(x=>x.id===d.activeId);return e?.scenes?.some(s=>String(s.prompt||'').length===5001)});
+            await qa.waitForTimeout(400);
 
-            // A malformed backup must fail closed and leave the existing workspace unchanged.
+            // A malformed backup must fail closed and leave canonical story/scene/mode content unchanged.
             const stableWorkspace=()=>JSON.stringify((({episodes,viralShorts,activeId,activeViralId,activeMode})=>({episodes,viralShorts,activeId,activeViralId,activeMode}))(JSON.parse(localStorage.getItem('animalverseStudio_premium_v2')||'{}')));
             const beforeInvalidBackup=await qa.evaluate(stableWorkspace);
             await qa.locator('#backupFile').setInputFiles({name:'invalid-workspace.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({episodes:'not-an-array',viralShorts:'not-an-array'}))});
             await qa.waitForFunction(()=>document.querySelector('#toast')?.innerText.includes('invalid workspace structure'));
+            await qa.waitForTimeout(400);
             const afterInvalidBackup=await qa.evaluate(stableWorkspace);
             if(beforeInvalidBackup!==afterInvalidBackup) throw new Error('Malformed backup modified story, scene or mode data');
             if(errors.length) throw new Error('Browser JavaScript errors during critical edge tests: '+errors.join(' | '));
