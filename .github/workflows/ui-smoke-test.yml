@@ -742,7 +742,7 @@ jobs:
             if(!overLimitCommand.includes('target of 5,000 characters or fewer')||!overLimitCommand.includes('ABSOLUTE HARD CEILING: 5,000 characters')||!overLimitCommand.includes(longPrompt)) throw new Error('COPY COMMAND did not include the pasted source prompt and ChatGPT repair instructions');
             console.log('PASS: VIDEO PROMPT SIZE GUARD — 4,536-character prompt copies; 5,001/6,873-character prompts are blocked, and COPY COMMAND remains usable');
             // Wait until the editor's input/save cycle and any queued browser events have fully settled.
-            await qa.waitForFunction(()=>{const d=JSON.parse(localStorage.getItem('animalverseStudio_premium_v2')||'{}');const e=d.episodes?.find(x=>x.id===d.activeId);return e?.scenes?.some(s=>String(s.prompt||'').length===5001)});
+            await qa.waitForFunction(()=>{const d=JSON.parse(localStorage.getItem('animalverseStudio_premium_v2')||'{}');const e=d.episodes?.find(x=>x.id===d.activeId);return e?.scenes?.some(s=>String(s.prompt||'').length===6873)});
             await qa.waitForTimeout(400);
 
             // A malformed backup must fail closed and leave canonical story/scene/mode content unchanged.
