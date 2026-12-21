@@ -146,7 +146,7 @@ jobs:
             await page.locator('#durationSelect').evaluate(el=>{if(!el.disabled||el.value!=='15') throw new Error('Scene duration must be locked to exactly 15 seconds')});
             await page.locator('#buildScenes').click();
             // BUILD SCENES may leave the Story tab selected. Open the Scenes tab explicitly.
-            await page.waitForFunction(()=>document.querySelector('#sceneEditor')?.innerText.includes('SCENE PREFLIGHT: READY'));
+            await page.waitForFunction(()=>document.querySelector('#sceneEditor')?.innerText.includes('SCENE 01'));
             await page.locator('#scenesTab').click();
             await page.waitForFunction(()=>document.querySelector('#scenesView')?.classList.contains('active'));
             await page.waitForFunction(()=>getComputedStyle(document.querySelector('#copyVideoCommand')).display!=='none' && document.querySelector('#copyVideoCommand').getClientRects().length>0);
@@ -309,7 +309,7 @@ jobs:
             await page.locator('#videoPrompt').evaluate(el=>{el.value='V'.repeat(4501);el.dispatchEvent(new Event('input',{bubbles:true}))});
             if(await page.locator('#copyVideo').isDisabled()) throw new Error('Viral Mode must allow COPY VIDEO PROMPT from 4,501 through 5,000 characters');
             if((await page.locator('#promptCount').innerText()).includes('OVER LIMIT')) throw new Error('Viral Mode incorrectly marks a prompt under 5,000 characters as over limit');
-            if(!(await page.locator('#promptValidation').innerText()).includes('READY')||!(await page.locator('#promptValidation').innerText()).includes('/ 5,000 characters')) throw new Error('Viral Mode did not show the prompt as ready under the 5,000-character limit');
+            if((await page.locator('#sceneEditor').innerText()).includes('NOT READY')||(await page.locator('#sceneEditor').innerText()).includes('SCENE PREFLIGHT')) throw new Error('Viral Mode displays verbose status text that should remain hidden');
             await page.locator('#copyVideo').click();
             if((await page.evaluate(()=>navigator.clipboard.readText())).length!==4501) throw new Error('Viral Mode failed to copy a 4,501-character prompt');
             await page.locator('#videoPrompt').evaluate(el=>{el.value='V'.repeat(5001);el.dispatchEvent(new Event('input',{bubbles:true}))});
@@ -469,7 +469,7 @@ jobs:
             const overLimitCountClip=await page.evaluate(()=>navigator.clipboard.readText());
             if(!overLimitCountClip.includes('5,001 CHARS')||!overLimitCountClip.includes('1 OVER LIMIT')) throw new Error('Over-limit count copy button copied incorrect text');
             if(!(await page.locator('#copyVideo').isDisabled())) throw new Error('COPY VIDEO PROMPT must be disabled above the 5,000-character limit');
-            if(!(await page.locator('#promptValidation').innerText()).includes('5,000 hard limit')) throw new Error('Prompt validation did not explain the 5,000-character hard limit');
+            if((await page.locator('#sceneEditor').innerText()).includes('NOT READY')||(await page.locator('#sceneEditor').innerText()).includes('COPY COMMAND remains available')) throw new Error('Verbose over-limit status text should not be displayed on the page');
             // Use the real PASTE flow to reveal CLEAR VIDEO before testing the clear action.
             const validClearPrompt='VALID CLEAR VIDEO PROMPT — '+('A'.repeat(200));
             await page.evaluate(t=>navigator.clipboard.writeText(t),validClearPrompt);
@@ -715,9 +715,9 @@ jobs:
             await qa.waitForFunction(()=>getComputedStyle(document.querySelector('#copyVideo')).display!=='none' && document.querySelector('#copyVideo').getClientRects().length>0);
             await qa.locator('#videoPrompt').evaluate(el=>{el.value='X'.repeat(4536);el.dispatchEvent(new Event('input',{bubbles:true}))});
             await qa.waitForFunction(()=>document.querySelector('#copyVideo')?.disabled===false);
-            const sizeGuardState=await qa.evaluate(()=>({disabled:document.querySelector('#copyVideo').disabled,count:document.querySelector('#promptCount')?.innerText||'',status:document.querySelector('#promptValidation')?.innerText||''}));
+            const sizeGuardState=await qa.evaluate(()=>({disabled:document.querySelector('#copyVideo').disabled,count:document.querySelector('#promptCount')?.innerText||'',sceneText:document.querySelector('#sceneEditor')?.innerText||''}));
             if(sizeGuardState.disabled) throw new Error('A 4,536-character prompt under the 5,000 hard limit must remain copyable: '+JSON.stringify(sizeGuardState));
-            if(sizeGuardState.count.includes('OVER LIMIT')||!sizeGuardState.status.includes('READY')||!sizeGuardState.status.includes('/ 5,000 characters')) throw new Error('Prompt counter/status did not show a 4,536-character prompt as ready under the 5,000-character limit: '+JSON.stringify(sizeGuardState));
+            if(sizeGuardState.count.includes('OVER LIMIT')||sizeGuardState.sceneText.includes('NOT READY')||sizeGuardState.sceneText.includes('SCENE PREFLIGHT')) throw new Error('Prompt counter or clean scene UI is incorrect below the 5,000-character limit: '+JSON.stringify(sizeGuardState));
             await qa.locator('#copyVideo').click();
             if((await qa.evaluate(()=>navigator.clipboard.readText())).length!==4536) throw new Error('COPY VIDEO PROMPT failed to copy all 4,536 characters');
             await qa.locator('#videoPrompt').evaluate(el=>{el.value='X'.repeat(5001);el.dispatchEvent(new Event('input',{bubbles:true}))});
@@ -730,9 +730,10 @@ jobs:
             await qa.locator('#pasteVideo').click();
             await qa.waitForFunction(t=>document.querySelector('#videoPrompt')?.value.length===t.length,longPrompt);
             await qa.waitForFunction(()=>document.querySelector('#promptCount')?.innerText.includes('1,873 OVER LIMIT'));
-            const longPasteState=await qa.evaluate(()=>({length:document.querySelector('#videoPrompt').value.length,count:document.querySelector('#promptCount')?.innerText||'',status:document.querySelector('#promptValidation')?.innerText||'',commandDisabled:document.querySelector('#copyVideoCommand')?.disabled,videoDisabled:document.querySelector('#copyVideo')?.disabled}));
+            const longPasteState=await qa.evaluate(()=>({length:document.querySelector('#videoPrompt').value.length,count:document.querySelector('#promptCount')?.innerText||'',sceneText:document.querySelector('#sceneEditor')?.innerText||'',commandDisabled:document.querySelector('#copyVideoCommand')?.disabled,videoDisabled:document.querySelector('#copyVideo')?.disabled}));
             if(longPasteState.length!==6873||!longPasteState.count.includes('6,873 CHARS')||!longPasteState.count.includes('1,873 OVER LIMIT')) throw new Error('Long prompt paste/counter did not preserve the original 5,000-character hard-limit display: '+JSON.stringify(longPasteState));
             if(longPasteState.commandDisabled) throw new Error('COPY COMMAND must remain available so ChatGPT can shorten an over-limit prompt');
+            if(longPasteState.sceneText.includes('NOT READY')||longPasteState.sceneText.includes('COPY COMMAND remains available')||longPasteState.sceneText.includes('SCENE PREFLIGHT')) throw new Error('Verbose status/preflight helper text is still visible in the scene editor');
             if(!longPasteState.videoDisabled) throw new Error('COPY VIDEO PROMPT must remain blocked above the 5,000-character hard ceiling');
             await qa.locator('#copyVideoCommand').click();
             const overLimitCommand=await qa.evaluate(()=>navigator.clipboard.readText());
