@@ -456,8 +456,8 @@ jobs:
             await page.locator('#copyPromptCount').click();
             const overLimitCountClip=await page.evaluate(()=>navigator.clipboard.readText());
             if(!overLimitCountClip.includes('5,001 CHARS')||!overLimitCountClip.includes('1 OVER LIMIT')) throw new Error('Over-limit count copy button copied incorrect text');
-            await page.locator('#copyVideo').click();
-            if(!(await page.locator('#toast').innerText()).includes('COPY BLOCKED')) throw new Error('COPY VIDEO PROMPT did not block prompts over 5,000 characters');
+            if(!(await page.locator('#copyVideo').isDisabled())) throw new Error('COPY VIDEO PROMPT must be disabled above the 4,500-character target, including when the prompt exceeds 5,000 characters');
+            if(!(await page.locator('#promptValidation').innerText()).includes('Copy is blocked')) throw new Error('Prompt validation did not explain that Copy is blocked above the target');
             // Use the real PASTE flow to reveal CLEAR VIDEO before testing the clear action.
             const validClearPrompt='VALID CLEAR VIDEO PROMPT — '+('A'.repeat(200));
             await page.evaluate(t=>navigator.clipboard.writeText(t),validClearPrompt);
@@ -701,12 +701,15 @@ jobs:
             await qa.locator('#scenesTab').click();
             await qa.waitForFunction(()=>document.querySelector('#scenesView')?.classList.contains('active'));
             await qa.waitForFunction(()=>getComputedStyle(document.querySelector('#copyVideo')).display!=='none' && document.querySelector('#copyVideo').getClientRects().length>0);
-            await qa.locator('#videoPrompt').evaluate(el=>{el.value='X'.repeat(5001);el.dispatchEvent(new Event('input',{bubbles:true}))});
+            await qa.locator('#videoPrompt').evaluate(el=>{el.value='X'.repeat(4501);el.dispatchEvent(new Event('input',{bubbles:true}))});
             await qa.waitForFunction(()=>document.querySelector('#copyVideo')?.disabled===true);
-            const sizeGuardState=await qa.evaluate(()=>({disabled:document.querySelector('#copyVideo').disabled,count:document.querySelector('#promptCount')?.innerText||'',status:document.querySelector('#promptStatus')?.innerText||''}));
+            const sizeGuardState=await qa.evaluate(()=>({disabled:document.querySelector('#copyVideo').disabled,count:document.querySelector('#promptCount')?.innerText||'',status:document.querySelector('#promptValidation')?.innerText||''}));
             if(!sizeGuardState.disabled) throw new Error('Prompt Copy must be disabled above the 4,500-character target: '+JSON.stringify(sizeGuardState));
-            if(!sizeGuardState.count.includes('OVER TARGET')) throw new Error('Prompt counter did not report the 4,500-character target overflow: '+JSON.stringify(sizeGuardState));
-            console.log('PASS: VIDEO PROMPT SIZE GUARD — 5,001-character prompt is visibly over target and Copy is disabled');
+            if(!sizeGuardState.count.includes('OVER TARGET')||!sizeGuardState.status.includes('Copy is blocked')) throw new Error('Prompt counter/status did not report the 4,500-character target overflow: '+JSON.stringify(sizeGuardState));
+            await qa.locator('#videoPrompt').evaluate(el=>{el.value='X'.repeat(5001);el.dispatchEvent(new Event('input',{bubbles:true}))});
+            await qa.waitForFunction(()=>document.querySelector('#promptCount')?.innerText.includes('OVER LIMIT'));
+            if(!(await qa.locator('#copyVideo').isDisabled())) throw new Error('Prompt Copy must remain disabled above the 5,000-character hard ceiling');
+            console.log('PASS: VIDEO PROMPT SIZE GUARD — 4,501 target overflow and 5,001 hard-limit overflow both visibly block Copy');
             // Wait until the editor's input/save cycle and any queued browser events have fully settled.
             await qa.waitForFunction(()=>{const d=JSON.parse(localStorage.getItem('animalverseStudio_premium_v2')||'{}');const e=d.episodes?.find(x=>x.id===d.activeId);return e?.scenes?.some(s=>String(s.prompt||'').length===5001)});
             await qa.waitForTimeout(400);
