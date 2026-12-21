@@ -696,15 +696,17 @@ jobs:
             if(sceneCountAfterInvalidBuild!==sceneCountBeforeInvalidBuild) throw new Error('Invalid speaker breakdown changed the scene list: before='+sceneCountBeforeInvalidBuild+', after='+sceneCountAfterInvalidBuild);
             console.log('PASS: SCENE REFERENCE PREFLIGHT — exact unknown speaker error shown and invalid BUILD adds no scenes');
 
-            // The app must block copying any manually pasted video prompt over 5,000 characters.
+            // The app enforces the stricter 4,500-character target by disabling Copy before a click is possible.
             // The invalid BUILD check above runs from the Story tab; open the Scenes tab before using scene-editor controls.
             await qa.locator('#scenesTab').click();
             await qa.waitForFunction(()=>document.querySelector('#scenesView')?.classList.contains('active'));
             await qa.waitForFunction(()=>getComputedStyle(document.querySelector('#copyVideo')).display!=='none' && document.querySelector('#copyVideo').getClientRects().length>0);
             await qa.locator('#videoPrompt').evaluate(el=>{el.value='X'.repeat(5001);el.dispatchEvent(new Event('input',{bubbles:true}))});
-            await qa.locator('#copyVideo').click();
-            if(!(await qa.locator('#toast').innerText()).includes('COPY BLOCKED')) throw new Error('Prompt over 5,000 characters was not blocked');
-            console.log('PASS: VIDEO PROMPT SIZE GUARD — copying a 5,001-character prompt is blocked');
+            await qa.waitForFunction(()=>document.querySelector('#copyVideo')?.disabled===true);
+            const sizeGuardState=await qa.evaluate(()=>({disabled:document.querySelector('#copyVideo').disabled,count:document.querySelector('#promptCount')?.innerText||'',status:document.querySelector('#promptStatus')?.innerText||''}));
+            if(!sizeGuardState.disabled) throw new Error('Prompt Copy must be disabled above the 4,500-character target: '+JSON.stringify(sizeGuardState));
+            if(!sizeGuardState.count.includes('OVER TARGET')) throw new Error('Prompt counter did not report the 4,500-character target overflow: '+JSON.stringify(sizeGuardState));
+            console.log('PASS: VIDEO PROMPT SIZE GUARD — 5,001-character prompt is visibly over target and Copy is disabled');
             // Wait until the editor's input/save cycle and any queued browser events have fully settled.
             await qa.waitForFunction(()=>{const d=JSON.parse(localStorage.getItem('animalverseStudio_premium_v2')||'{}');const e=d.episodes?.find(x=>x.id===d.activeId);return e?.scenes?.some(s=>String(s.prompt||'').length===5001)});
             await qa.waitForTimeout(400);
