@@ -400,7 +400,7 @@ const d=String(s?.dialogue??'').trim(),result={warnings:[],blocking:[]};
 if(!d){result.blocking.push('Dialogue is empty. Add the exact spoken dialogue, or explicitly mark this scene as SILENT SCENE / NO DIALOGUE / NONE.');return result}
 if(isSilentDialogue(d))return result;
 const lines=d.split(/\r?\n/).map(x=>x.trim()).filter(Boolean),spoken=[];
-const guestScope=state.activeMode==='viral'?'S':'E';const pattern=new RegExp('^(CHAR-\\d{3}|GUEST-CHAR-'+guestScope+'\\d+-\\d{3})\\s*[|/]\\s*(VOICE-\\d{3}|GUEST-VOICE-'+guestScope+'\\d+-\\d{3})\\s*[|/]\\s*([^:]{1,80}):\\s*(.+)
+const guestScope=state.activeMode==='viral'?'S':'E';const pattern=new RegExp('^(CHAR-\\d{3}|GUEST-CHAR-'+guestScope+'\\d+-\\d{3})\\s*[|/]\\s*(VOICE-\\d{3}|GUEST-VOICE-'+guestScope+'\\d+-\\d{3})\\s*[|/]\\s*([^:]{1,80}):\\s*(.+)$','i');
 for(let i=0;i<lines.length;i++){
  const m=lines[i].match(pattern);
  if(!m){if(/[\u0980-\u09FF]/.test(lines[i]))result.blocking.push('Dialogue line '+(i+1)+' must use: CHARACTER-ID | VOICE-ID | Character Name: Bengali dialogue.');continue}
@@ -410,7 +410,7 @@ for(let i=0;i<lines.length;i++){
  if(core){
   if(String(core.voiceId||'').toUpperCase()!==vid)result.blocking.push(cid+' ('+core.name+') is assigned '+vid+' but approved Voice ID is '+(core.voiceId||'missing')+'.');if(!(r?.voices||[]).some(v=>String(v.id||'').toUpperCase()===vid))result.blocking.push('Voice profile '+vid+' is missing from the approved Voice Library.');
   if(String(core.name||'').trim().toUpperCase()!==speaker.toUpperCase())result.blocking.push(cid+' speaker name must exactly match "'+core.name+'", not "'+speaker+'".');
- }else if(new RegExp('^GUEST-CHAR-'+guestScope+'\\d+-\\d{3}
+ }else if(new RegExp('^GUEST-CHAR-'+guestScope+'\\d+-\\d{3}$','i').test(cid)){
   const log=String(s.characterLog||'').toUpperCase(),at=log.indexOf(cid),entry=at>=0?log.slice(at,at+650):'';
   if(at<0)result.blocking.push('Guest speaker '+cid+' is missing from CHARACTER LOG.');
   else{if(!entry.includes(vid))result.blocking.push('Guest speaker '+cid+' is not linked to '+vid+' in CHARACTER LOG.');if(!entry.includes(speaker.toUpperCase()))result.blocking.push('Guest speaker name "'+speaker+'" is not recorded beside '+cid+' in CHARACTER LOG.');}
