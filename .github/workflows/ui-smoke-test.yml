@@ -162,6 +162,7 @@ jobs:
             await page.locator('#copyStarter').click();
             const episodeStarterClip=await page.evaluate(()=>navigator.clipboard.readText());
             if(!episodeStarterClip.trim()||!episodeStarterClip.toUpperCase().includes('EPISODE')) throw new Error('Episode COPY STARTER did not generate an episode starter command');
+            if(!episodeStarterClip.includes('TARGET MAXIMUM 4,500')||!episodeStarterClip.includes('ABSOLUTE HARD CEILING 5,000')) throw new Error('Episode COPY STARTER missing the shared 4,500 target / 5,000 hard ceiling rule');
             for(const required of ['DAILY TREND RESEARCH','STAGE 1 STORY CREATION SCOPE','STAGE 2 — SCENE BREAKDOWN ONLY','STAGE 3 — SCENE SPLITTING','STAGE 4 — ONE VIDEO PROMPT PER SCENE','STAGE 5 — EPISODE HANDOFF','SERIES MEMORY AND EPISODE HANDOFF','QUALITY GATE','No image generation']) if(!episodeStarterClip.includes(required)) throw new Error('Episode COPY STARTER missing required instruction: '+required);
             if(episodeStarterClip.includes('For a 3–5 minute episode, create 12–20 scenes, each exactly 15 seconds')) throw new Error('Episode COPY STARTER still contains rigid scene-count/runtime conflict');
             if(!episodeStarterClip.includes('Story fidelity overrides runtime preferences')) throw new Error('Episode COPY STARTER missing adaptive story-first runtime rule');
@@ -174,6 +175,7 @@ jobs:
             for(const required of ['APPROVED FULL STORY',approvedStory,'STORY FIDELITY','ADAPTIVE STORY-BASED RUNTIME VALIDATION','CHARACTER IDENTITY','LOCATION AND PROP IDENTITY LOCK','CHARACTER CONTINUITY','DIALOGUE INTEGRITY','REQUIRED SCENE FORMAT','CHARACTER LOG','PROPS:','EXPRESSIONS:','CAMERA','CONTINUITY']) if(!episodeBreakdownCommandClip.includes(required)) throw new Error('Episode COPY BREAKDOWN missing required content: '+required);
             if(episodeBreakdownCommandClip.includes('For a 3–5 minute episode, create 12–20 scenes, each exactly 15 seconds')) throw new Error('Episode COPY BREAKDOWN contains rigid runtime instruction');
             if(!episodeBreakdownCommandClip.includes('closing fence MUST be the absolute final content')) throw new Error('Episode COPY BREAKDOWN missing final code-block output rule');
+            if(!episodeBreakdownCommandClip.includes('TARGET 4,500 characters maximum')||!episodeBreakdownCommandClip.includes('absolute hard ceiling 5,000')) throw new Error('Episode COPY BREAKDOWN missing the shared prompt-length rule');
             console.log('PASS: EPISODE COPY BREAKDOWN — approved story and all production-critical breakdown rules verified');
 
             // Explicit Episode-mode COPY VIDEO PROMPT test: open scene view, paste a valid prompt, then copy it back.
@@ -223,6 +225,7 @@ jobs:
             const viralBreakdownCommandClip=await page.evaluate(()=>navigator.clipboard.readText());
             if(!viralBreakdownCommandClip.includes('VIRAL SHORT SCENE BREAKDOWN COMMAND')||!viralBreakdownCommandClip.includes('NO EPISODE CONTINUITY')||viralBreakdownCommandClip.includes('EPISODE HANDOFF')) throw new Error('Viral COPY BREAKDOWN did not generate standalone instructions');
             if(!viralBreakdownCommandClip.includes(approvedStory)||!viralBreakdownCommandClip.includes('30–45 seconds')||!viralBreakdownCommandClip.includes('cumulative timeline')) throw new Error('Viral COPY BREAKDOWN missing approved story or runtime/timeline rules');
+            if(!viralBreakdownCommandClip.includes('TARGET MAXIMUM 4,500')||!viralBreakdownCommandClip.includes('absolute hard ceiling 5,000')) throw new Error('Viral COPY BREAKDOWN missing the shared prompt-length rule');
             for(const required of ['CHARACTER IDS','VOICE IDS','LOCATION ID','DURATION','CHARACTER LOG','ACTION','PROPS','EXPRESSIONS','DIALOGUE','CAMERA','CONTINUITY','chronological']) if(!viralBreakdownCommandClip.includes(required)) throw new Error('Viral COPY BREAKDOWN missing required scene field/rule: '+required);
             if(!viralBreakdownCommandClip.includes('closing fence must be the final content')) throw new Error('Viral COPY BREAKDOWN missing final code-block output rule');
             for(const required of ['CHAR-007 | ZAYAN','VOICE: VOICE-007','ROYAL-BLUE-AND-WHITE PRINCE OUTFIT','ZAYAN is the young male white-lion cub']) if(!viralBreakdownCommandClip.includes(required)) throw new Error('Viral COPY BREAKDOWN missing canonical ZAYAN profile: '+required);
@@ -410,6 +413,7 @@ jobs:
             await page.locator('#copyStarter').click();
             const viralStarterClip=await page.evaluate(()=>navigator.clipboard.readText());
             for(const rule of ['obtain explicit user approval','Never alter a permanent ID','Never reuse a retired ID','single source of truth','VIEW-ONLY','The nine permanent core characters','ZAYAN (CHAR-007 / VOICE-007)','ZAYAN is ZUBI\'s younger brother','ZUBI and ZAYAN are their two children']) if(!viralStarterClip.includes(rule)) throw new Error('Viral COPY STARTER missing canonical ZAYAN/master rule: '+rule);
+            if(!viralStarterClip.includes('TARGET MAXIMUM 4,500')||!viralStarterClip.includes('ABSOLUTE HARD CEILING 5,000')) throw new Error('Viral COPY STARTER missing the shared 4,500 target / 5,000 hard ceiling rule');
             console.log('PASS: VIRAL CHARACTER CHANGE APPROVAL — copied Viral starter carries explicit approval and permanent-library safeguards');
             await page.locator('#episodeSelect').selectOption('mode:episode');
             await page.locator('#copyBreakdown').click();
@@ -661,7 +665,7 @@ jobs:
             await qa.waitForFunction(()=>getComputedStyle(document.querySelector('#copyVideoCommand')).display!=='none' && document.querySelector('#copyVideoCommand').getClientRects().length>0);
             await qa.locator('#copyVideoCommand').click();
             const edgeCommand=await qa.evaluate(()=>navigator.clipboard.readText());
-            for(const required of ['CHAR-001 | SHERU BHAI','VOICE-001','LOC-001','silver key','calm and confident','SHERU BHAI: সবাই ভালো আছো?','DURATION: EXACTLY 15 SECONDS']) if(!edgeCommand.includes(required)) throw new Error('Critical scene command field missing: '+required);
+            for(const required of ['CHAR-001 | SHERU BHAI','VOICE-001','LOC-001','silver key','calm and confident','SHERU BHAI: সবাই ভালো আছো?','DURATION: EXACTLY 15 SECONDS','TARGET 4,500 CHARACTERS','ABSOLUTE MAXIMUM 5,000 CHARACTERS']) if(!edgeCommand.includes(required)) throw new Error('Critical scene command field missing: '+required);
             console.log('PASS: CRITICAL SCENE PARSING — two scenes, ID locks, dialogue, props and expressions preserved; duration capped at 15s');
 
             // Unknown Character / Voice / Location IDs must be surfaced by preflight,
