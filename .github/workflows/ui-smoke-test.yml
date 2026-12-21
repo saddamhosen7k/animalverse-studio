@@ -306,6 +306,10 @@ jobs:
             await page.locator('#copyVideo').click();
             const viralVideoClip=await page.evaluate(()=>navigator.clipboard.readText());
             if(viralVideoClip!==viralVideoPrompt) throw new Error('Viral COPY VIDEO PROMPT did not copy the pasted prompt exactly');
+            await page.locator('#videoPrompt').evaluate(el=>{el.value='V'.repeat(4501);el.dispatchEvent(new Event('input',{bubbles:true}))});
+            if(!(await page.locator('#copyVideo').isDisabled())) throw new Error('Viral Mode must disable COPY VIDEO PROMPT above 4,500 characters');
+            if(!(await page.locator('#promptCount').innerText()).includes('OVER TARGET')) throw new Error('Viral Mode did not show the 4,500-character target overflow');
+            console.log('PASS: VIRAL PROMPT SIZE GUARD — 4,501-character prompt is over target and Copy is disabled');
             console.log('PASS: VIRAL COPY STARTER — standalone starter command copied');
             console.log('PASS: VIRAL COPY BREAKDOWN — standalone breakdown command copied');
             console.log('PASS: VIRAL COPY COMMAND — standalone scene command copied');
