@@ -307,9 +307,14 @@ jobs:
             const viralVideoClip=await page.evaluate(()=>navigator.clipboard.readText());
             if(viralVideoClip!==viralVideoPrompt) throw new Error('Viral COPY VIDEO PROMPT did not copy the pasted prompt exactly');
             await page.locator('#videoPrompt').evaluate(el=>{el.value='V'.repeat(4501);el.dispatchEvent(new Event('input',{bubbles:true}))});
-            if(!(await page.locator('#copyVideo').isDisabled())) throw new Error('Viral Mode must disable COPY VIDEO PROMPT above 4,500 characters');
+            if(await page.locator('#copyVideo').isDisabled()) throw new Error('Viral Mode must allow COPY VIDEO PROMPT from 4,501 through 5,000 characters');
             if(!(await page.locator('#promptCount').innerText()).includes('OVER TARGET')) throw new Error('Viral Mode did not show the 4,500-character target overflow');
-            console.log('PASS: VIRAL PROMPT SIZE GUARD — 4,501-character prompt is over target and Copy is disabled');
+            if(!(await page.locator('#promptValidation').innerText()).includes('allowed up to 5,000')) throw new Error('Viral Mode did not explain the 5,000-character copy ceiling');
+            await page.locator('#copyVideo').click();
+            if((await page.evaluate(()=>navigator.clipboard.readText())).length!==4501) throw new Error('Viral Mode failed to copy a 4,501-character prompt');
+            await page.locator('#videoPrompt').evaluate(el=>{el.value='V'.repeat(5001);el.dispatchEvent(new Event('input',{bubbles:true}))});
+            if(!(await page.locator('#copyVideo').isDisabled())) throw new Error('Viral Mode must block COPY VIDEO PROMPT above 5,000 characters');
+            console.log('PASS: VIRAL PROMPT SIZE GUARD — 4,501 characters copy successfully; 5,001 characters are blocked');
             console.log('PASS: VIRAL COPY STARTER — standalone starter command copied');
             console.log('PASS: VIRAL COPY BREAKDOWN — standalone breakdown command copied');
             console.log('PASS: VIRAL COPY COMMAND — standalone scene command copied');
@@ -704,16 +709,20 @@ jobs:
             if(sceneCountAfterInvalidBuild!==sceneCountBeforeInvalidBuild) throw new Error('Invalid speaker breakdown changed the scene list: before='+sceneCountBeforeInvalidBuild+', after='+sceneCountAfterInvalidBuild);
             console.log('PASS: SCENE REFERENCE PREFLIGHT — exact unknown speaker error shown and invalid BUILD adds no scenes');
 
-            // The app enforces the stricter 4,500-character target by disabling Copy before a click is possible.
+            // The 4,500-character target is advisory; the hard Copy ceiling is 5,000.
             // The invalid BUILD check above runs from the Story tab; open the Scenes tab before using scene-editor controls.
             await qa.locator('#scenesTab').click();
             await qa.waitForFunction(()=>document.querySelector('#scenesView')?.classList.contains('active'));
             await qa.waitForFunction(()=>getComputedStyle(document.querySelector('#copyVideo')).display!=='none' && document.querySelector('#copyVideo').getClientRects().length>0);
-            await qa.locator('#videoPrompt').evaluate(el=>{el.value='X'.repeat(4501);el.dispatchEvent(new Event('input',{bubbles:true}))});
-            await qa.waitForFunction(()=>document.querySelector('#copyVideo')?.disabled===true);
+            await qa.locator('#videoPrompt').evaluate(el=>{el.value='X'.repeat(4536);el.dispatchEvent(new Event('input',{bubbles:true}))});
+            await qa.waitForFunction(()=>document.querySelector('#copyVideo')?.disabled===false);
             const sizeGuardState=await qa.evaluate(()=>({disabled:document.querySelector('#copyVideo').disabled,count:document.querySelector('#promptCount')?.innerText||'',status:document.querySelector('#promptValidation')?.innerText||''}));
-            if(!sizeGuardState.disabled) throw new Error('Prompt Copy must be disabled above the 4,500-character target: '+JSON.stringify(sizeGuardState));
-            if(!sizeGuardState.count.includes('OVER TARGET')||!sizeGuardState.status.includes('Copy is blocked')) throw new Error('Prompt counter/status did not report the 4,500-character target overflow: '+JSON.stringify(sizeGuardState));
+            if(sizeGuardState.disabled) throw new Error('A 4,536-character prompt under the 5,000 hard limit must remain copyable: '+JSON.stringify(sizeGuardState));
+            if(!sizeGuardState.count.includes('OVER TARGET')||!sizeGuardState.status.includes('allowed up to 5,000')) throw new Error('Prompt counter/status did not explain the target warning and hard Copy ceiling: '+JSON.stringify(sizeGuardState));
+            await qa.locator('#copyVideo').click();
+            if((await qa.evaluate(()=>navigator.clipboard.readText())).length!==4536) throw new Error('COPY VIDEO PROMPT failed to copy all 4,536 characters');
+            await qa.locator('#videoPrompt').evaluate(el=>{el.value='X'.repeat(5001);el.dispatchEvent(new Event('input',{bubbles:true}))});
+            await qa.waitForFunction(()=>document.querySelector('#copyVideo')?.disabled===true);
             const longPrompt='X'.repeat(6873);
             await qa.evaluate(t=>navigator.clipboard.writeText(t),longPrompt);
             await qa.locator('#pasteVideo').click();
@@ -722,11 +731,11 @@ jobs:
             const longPasteState=await qa.evaluate(()=>({length:document.querySelector('#videoPrompt').value.length,count:document.querySelector('#promptCount')?.innerText||'',status:document.querySelector('#promptValidation')?.innerText||'',commandDisabled:document.querySelector('#copyVideoCommand')?.disabled,videoDisabled:document.querySelector('#copyVideo')?.disabled}));
             if(longPasteState.length!==6873||!longPasteState.count.includes('6,873 CHARS')||!longPasteState.count.includes('1,873 OVER LIMIT')) throw new Error('Long prompt paste/counter did not preserve the original 5,000-character hard-limit display: '+JSON.stringify(longPasteState));
             if(longPasteState.commandDisabled) throw new Error('COPY COMMAND must remain available so ChatGPT can shorten an over-limit prompt');
-            if(!longPasteState.videoDisabled) throw new Error('COPY VIDEO PROMPT must remain blocked above the 4,500-character target');
+            if(!longPasteState.videoDisabled) throw new Error('COPY VIDEO PROMPT must remain blocked above the 5,000-character hard ceiling');
             await qa.locator('#copyVideoCommand').click();
             const overLimitCommand=await qa.evaluate(()=>navigator.clipboard.readText());
             if(!overLimitCommand.includes('target of 4,500 characters or fewer')||!overLimitCommand.includes('ABSOLUTE HARD CEILING: 5,000 characters')||!overLimitCommand.includes(longPrompt)) throw new Error('COPY COMMAND did not include the pasted source prompt and ChatGPT repair instructions');
-            console.log('PASS: VIDEO PROMPT SIZE GUARD — 4,501 target overflow blocks final copy; 6,873-character paste succeeds, displays 1,873 OVER LIMIT, and COPY COMMAND remains usable');
+            console.log('PASS: VIDEO PROMPT SIZE GUARD — 4,536-character prompt copies; 5,001/6,873-character prompts are blocked, and COPY COMMAND remains usable');
             // Wait until the editor's input/save cycle and any queued browser events have fully settled.
             await qa.waitForFunction(()=>{const d=JSON.parse(localStorage.getItem('animalverseStudio_premium_v2')||'{}');const e=d.episodes?.find(x=>x.id===d.activeId);return e?.scenes?.some(s=>String(s.prompt||'').length===5001)});
             await qa.waitForTimeout(400);
