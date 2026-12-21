@@ -722,6 +722,9 @@ jobs:
             if((await qa.evaluate(()=>navigator.clipboard.readText())).length!==4536) throw new Error('COPY VIDEO PROMPT failed to copy all 4,536 characters');
             await qa.locator('#videoPrompt').evaluate(el=>{el.value='X'.repeat(5001);el.dispatchEvent(new Event('input',{bubbles:true}))});
             await qa.waitForFunction(()=>document.querySelector('#copyVideo')?.disabled===true);
+            // Clear the existing prompt first; PASTE is intentionally hidden while text is present.
+            await qa.locator('#clearVideo').click();
+            await qa.waitForFunction(()=>document.querySelector('#pasteVideo')?.hidden===false);
             const longPrompt='X'.repeat(6873);
             await qa.evaluate(t=>navigator.clipboard.writeText(t),longPrompt);
             await qa.locator('#pasteVideo').click();
