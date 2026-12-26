@@ -298,7 +298,7 @@ jobs:
             if(!viralBreakdownCommandClip.includes('target 5,000 characters maximum')||!viralBreakdownCommandClip.includes('absolute hard ceiling 5,000')) throw new Error('Viral COPY BREAKDOWN missing the shared prompt-length rule');
             for(const required of ['CHARACTER IDS','VOICE IDS','LOCATION ID','DURATION','CHARACTER LOG','ACTION','PROPS','EXPRESSIONS','DIALOGUE','CAMERA','CONTINUITY','chronological']) if(!viralBreakdownCommandClip.includes(required)) throw new Error('Viral COPY BREAKDOWN missing required scene field/rule: '+required);
             if(!viralBreakdownCommandClip.includes('closing fence must be the final content')) throw new Error('Viral COPY BREAKDOWN missing final code-block output rule');
-            for(const required of ['CHAR-007 | ZAYAN','VOICE: VOICE-007','ROYAL-BLUE-AND-WHITE PRINCE OUTFIT','ZAYAN is the 18-year-old adult male white-lion']) if(!viralBreakdownCommandClip.includes(required)) throw new Error('Viral COPY BREAKDOWN missing canonical ZAYAN profile: '+required);
+            for(const required of ['CHAR-007 | ZAYAN','VOICE: VOICE-007','ROYAL SAPPHIRE BLUE BILLIONAIRE PRINCE','ZAYAN (CHAR-007 / VOICE-007, 12 years old)']) if(!viralBreakdownCommandClip.includes(required)) throw new Error('Viral COPY BREAKDOWN missing canonical ZAYAN profile: '+required);
             console.log('PASS: VIRAL COPY BREAKDOWN CONTENT — story fidelity, 30–45s timeline and all required scene fields verified');
                         const viralBreakdown=`SCENE 01 — Find the key
             CHARACTER IDS: CHAR-001, CHAR-007
@@ -306,7 +306,7 @@ jobs:
             LOCATION ID: LOC-001
             DURATION: exactly 15 seconds
             SOURCE STORY BEATS: SHERU BHAI and ZAYAN enter the village archive. They find a silver key on the oak desk.
-            CHARACTER LOG: SHERU BHAI and ZAYAN, same approved identities; ZAYAN wears his permanent royal-blue-and-white prince outfit.
+            CHARACTER LOG: SHERU BHAI and ZAYAN, same approved identities; ZAYAN wears his permanent royal-sapphire-blue prince outfit, tailored age-appropriately for a 12-year-old child.
             START STATE: SHERU BHAI and ZAYAN stand beside the oak desk; the silver key rests on the desk.
             ACTION: SHERU BHAI and ZAYAN find a silver key on the oak desk.
             PROPS: Silver key; oak desk.
@@ -320,7 +320,7 @@ jobs:
             LOCATION ID: LOC-001
             DURATION: exactly 15 seconds
             SOURCE STORY BEATS: They return the silver key to the oak desk and smile.
-            CHARACTER LOG: SHERU BHAI and ZAYAN, same approved identities; ZAYAN wears his permanent royal-blue-and-white prince outfit.
+            CHARACTER LOG: SHERU BHAI and ZAYAN, same approved identities; ZAYAN wears his permanent royal-sapphire-blue prince outfit, tailored age-appropriately for a 12-year-old child.
             START STATE: SHERU BHAI holds the same silver key beside the oak desk; ZAYAN stands to his left.
             ACTION: SHERU BHAI and ZAYAN return the silver key to the oak desk.
             PROPS: Same silver key; same oak desk.
@@ -339,7 +339,7 @@ jobs:
             await page.evaluate(()=>document.querySelector('[id="copyVideoCommand"]')?.click());
             const viralSceneCommandClip=await page.evaluate(()=>navigator.clipboard.readText());
             if(!viralSceneCommandClip.includes('VIRAL SHORT')||!viralSceneCommandClip.includes('SCENE 01')||viralSceneCommandClip.includes('EPISODE HANDOFF')) throw new Error('Viral COPY COMMAND did not produce a standalone viral scene command');
-            for(const required of ['CHAR-007 | ZAYAN','PERMANENT VOICE ID: VOICE-007','ZAYAN — স্থায়ী বাংলা সিনেমাটিক কণ্ঠ','ROYAL-BLUE-AND-WHITE PRINCE OUTFIT']) if(!viralSceneCommandClip.includes(required)) throw new Error('Viral COPY COMMAND did not resolve ZAYAN identity/voice lock: '+required);
+            for(const required of ['CHAR-007 | ZAYAN','PERMANENT VOICE ID: VOICE-007','ZAYAN — স্থায়ী বাংলা সিনেমাটিক কণ্ঠ','ROYAL SAPPHIRE BLUE BILLIONAIRE PRINCE','12-year-old child male anthropomorphic white lion']) if(!viralSceneCommandClip.includes(required)) throw new Error('Viral COPY COMMAND did not resolve ZAYAN identity/voice lock: '+required);
             for(const required of ['Never request, require or wait for an uploaded image','Do not specify or force a generation mode','BANGLA-FIRST SPOKEN LANGUAGE LOCK','ON-SCREEN TEXT CONTROL','PROMPT CLEANLINESS','VIRAL SHORT MODE']) if(!viralSceneCommandClip.includes(required)) throw new Error('Viral standalone Bengali-first video command missing rule: '+required);
             for(const forbidden of ['IMAGE-TO-VIDEO ONLY','MANDATORY STARTING IMAGE INPUT','TEXT-TO-VIDEO ONLY','EPISODE MODE:']) if(viralSceneCommandClip.includes(forbidden)) throw new Error('Viral video command contains obsolete or contradictory mode/reference rule: '+forbidden);
             // Viral 45-second validation: exactly three 15-second scenes; reject one-scene shorts.
@@ -510,20 +510,20 @@ jobs:
             await page.locator('#copyStarter').click();
             const starterClip=await page.evaluate(()=>navigator.clipboard.readText());
             if(!starterClip.includes('AnimalVerse')) throw new Error('Copy Starter clipboard content missing');
-            for(const rule of ['obtain explicit user approval','Never alter a permanent ID','Never reuse a retired ID','single source of truth','The nine permanent core characters','ZAYAN (CHAR-007 / VOICE-007)','AGE: 18 years','ZAYAN is ZUBI\'s younger brother','ZUBI is their daughter and ZAYAN is their son']) if(!starterClip.includes(rule)) throw new Error('Episode COPY STARTER missing canonical ZAYAN/master rule: '+rule);
+            for(const rule of ['obtain explicit user approval','Never alter a permanent ID','Never reuse a retired ID','single source of truth','The nine permanent core characters','ZAYAN (CHAR-007 / VOICE-007)','AGE: 12 years','ZAYAN is ZUBI\'s younger brother','ZUBI is their daughter and ZAYAN is their son']) if(!starterClip.includes(rule)) throw new Error('Episode COPY STARTER missing canonical ZAYAN/master rule: '+rule);
             console.log('PASS: CHARACTER CHANGE APPROVAL — copied Episode starter carries explicit approval, permanent-ID and retired-ID safeguards');
             // Viral Shorts must carry the same permanent-character change-control policy.
             await page.locator('#episodeSelect').selectOption('mode:viral');
             await page.locator('#copyStarter').click();
             const viralStarterClip=await page.evaluate(()=>navigator.clipboard.readText());
-            for(const rule of ['obtain explicit user approval','Never alter a permanent ID','Never reuse a retired ID','single source of truth','VIEW-ONLY','The nine permanent core characters','ZAYAN (CHAR-007 / VOICE-007)','AGE: 18 years','ZAYAN is ZUBI\'s younger brother','ZUBI is their daughter and ZAYAN is their son']) if(!viralStarterClip.includes(rule)) throw new Error('Viral COPY STARTER missing canonical ZAYAN/master rule: '+rule);
+            for(const rule of ['obtain explicit user approval','Never alter a permanent ID','Never reuse a retired ID','single source of truth','VIEW-ONLY','The nine permanent core characters','ZAYAN (CHAR-007 / VOICE-007)','AGE: 12 years','ZAYAN is ZUBI\'s younger brother','ZUBI is their daughter and ZAYAN is their son']) if(!viralStarterClip.includes(rule)) throw new Error('Viral COPY STARTER missing canonical ZAYAN/master rule: '+rule);
             if(!viralStarterClip.includes('TARGET MAXIMUM 5,000')||!viralStarterClip.includes('ABSOLUTE HARD CEILING 5,000')) throw new Error('Viral COPY STARTER missing the shared 5,000 target / 5,000 hard ceiling rule');
             console.log('PASS: VIRAL CHARACTER CHANGE APPROVAL — copied Viral starter carries explicit approval and permanent-library safeguards');
             await page.locator('#episodeSelect').selectOption('mode:episode');
             await page.locator('#copyBreakdown').click();
             const breakdownClip=await page.evaluate(()=>navigator.clipboard.readText());
             if(!breakdownClip.includes('SCENE 01')) throw new Error('Copy Breakdown clipboard content missing');
-            for(const required of ['The nine permanent core characters','ZAYAN (CHAR-007 / VOICE-007)','VOICE ID: VOICE-007','ROYAL-BLUE-AND-WHITE PRINCE OUTFIT']) if(!breakdownClip.includes(required)) throw new Error('Episode COPY BREAKDOWN missing canonical ZAYAN rule/profile: '+required);
+            for(const required of ['The nine permanent core characters','ZAYAN (CHAR-007 / VOICE-007)','VOICE ID: VOICE-007','ROYAL SAPPHIRE BLUE BILLIONAIRE PRINCE','12-year-old child male anthropomorphic white lion']) if(!breakdownClip.includes(required)) throw new Error('Episode COPY BREAKDOWN missing canonical ZAYAN rule/profile: '+required);
 
             // A new Episode inherits the selected Aspect Ratio; the permanent scene-duration lock remains 15 seconds.
             await page.locator('#ratioSelect').evaluate(el=>{el.value='16:9';el.dispatchEvent(new Event('change',{bubbles:true}))});
@@ -712,8 +712,10 @@ jobs:
             await page.waitForFunction(()=>document.querySelector('#storyInput')?.value==='EPISODE DATA ONLY');
             console.log('PASS: EPISODE / VIRAL DATA ISOLATION — independent story records survive mode switching and refresh');
 
-            // Full JSON round-trip: export, parse, restore, and verify both modes plus their scene data.
+            // Full JSON round-trip: export, parse, restore, and verify both modes, scene data and character reference images.
             const fs=require('fs');
+            const referenceTestImage={dataUrl:'data:image/jpeg;base64,VEVTVA==',updatedAt:1700000000000,name:'CHAR-001 test reference.jpg',mimeType:'image/jpeg'};
+            await page.evaluate(item=>localStorage.setItem('animalverseStudio_premium_v2_character_refs',JSON.stringify({'CHAR-001':item})),referenceTestImage);
             const roundTripDownload=page.waitForEvent('download');
             await page.locator('#downloadBackup').click();
             const roundTripFile=await roundTripDownload;
@@ -722,12 +724,16 @@ jobs:
             const roundTrip=JSON.parse(fs.readFileSync(roundTripPath,'utf8'));
             if(!roundTrip.episodes?.some(x=>x.id==='integrity-episode'&&x.story==='EPISODE DATA ONLY')||
                !roundTrip.viralShorts?.some(x=>x.id==='integrity-viral'&&x.story==='VIRAL DATA ONLY')) throw new Error('Backup export omitted Episode or Viral mode data');
+            if(roundTrip.characterReferenceImages?.['CHAR-001']?.dataUrl!==referenceTestImage.dataUrl) throw new Error('Backup export omitted character reference images');
+            await page.evaluate(()=>localStorage.removeItem('animalverseStudio_premium_v2_character_refs'));
             await page.locator('#backupFile').setInputFiles({name:'animalverse-roundtrip.json',mimeType:'application/json',buffer:fs.readFileSync(roundTripPath)});
             await page.waitForFunction(()=>document.querySelector('#toast')?.innerText.includes('successfully restored'));
             const restoredRoundTrip=await page.evaluate(()=>JSON.parse(localStorage.getItem('animalverseStudio_premium_v2')||'{}'));
             if(!restoredRoundTrip.episodes.some(x=>x.id==='integrity-episode'&&x.story==='EPISODE DATA ONLY')||
                !restoredRoundTrip.viralShorts.some(x=>x.id==='integrity-viral'&&x.story==='VIRAL DATA ONLY')) throw new Error('Backup restore did not preserve both modes');
-            console.log('PASS: FULL BACKUP / RESTORE — exported JSON parsed and restored with Episode and Viral records intact');
+            const restoredReferenceImages=await page.evaluate(()=>JSON.parse(localStorage.getItem('animalverseStudio_premium_v2_character_refs')||'{}'));
+            if(restoredReferenceImages['CHAR-001']?.dataUrl!==referenceTestImage.dataUrl) throw new Error('Backup restore did not restore character reference images');
+            console.log('PASS: FULL BACKUP / RESTORE — Episode, Viral, scenes and Character Reference Images exported and restored');
 
             // Responsive mobile viewport: check overflow, workspace visibility and mode switching.
             const mobile=await browser.newPage({viewport:{width:390,height:844}});
