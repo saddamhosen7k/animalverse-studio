@@ -2,7 +2,7 @@ name: AnimalVerse UI Smoke Test
 
 on:
   push:
-    branches: [main, master, work/i2v-no-ui-2026-12-26]
+    branches: [main, master]
   workflow_dispatch:
 
 jobs:
