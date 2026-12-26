@@ -240,7 +240,7 @@ jobs:
               const h=window.__animalVerseTestHooks;
               const validStory=h.viralStoryReadiness(story);
               const incompleteStory=h.viralStoryReadiness('শুধু একটি অসম্পূর্ণ গল্পের ধারণা।');
-              const guestScene={action:'The guest rabbit returns the silver key.',props:'One silver key.',expressions:'Careful and relieved.',dialogue:'GUEST-CHAR-S01-001 | GUEST-VOICE-S01-001 | Guest Rabbit: চাবিটা এখানে রাখছি।',camera:'Medium shot.',continuity:'Guest Rabbit ends beside the oak desk; the key rests on the desk.',characterLog:'GUEST-CHAR-S01-001 — Guest Rabbit, adult rabbit guest. GUEST-VOICE-S01-001 — clear Bangladesh Bengali female guest voice.',locationId:'LOC-001',guestCharacterIds:['GUEST-CHAR-S01-001'],guestVoiceIds:['GUEST-VOICE-S01-001']};
+              const guestScene={startState:'Guest Rabbit stands beside the oak desk; the silver key rests on it.',action:'The guest rabbit returns the silver key.',props:'One silver key.',expressions:'Careful and relieved.',dialogue:'GUEST-CHAR-S01-001 | GUEST-VOICE-S01-001 | Guest Rabbit: চাবিটা এখানে রাখছি।',camera:'Medium shot.',continuity:'Guest Rabbit ends beside the oak desk; the key rests on the desk.',characterLog:'GUEST-CHAR-S01-001 — Guest Rabbit, adult rabbit guest. GUEST-VOICE-S01-001 — clear Bangladesh Bengali female guest voice.',locationId:'LOC-001',guestCharacterIds:['GUEST-CHAR-S01-001'],guestVoiceIds:['GUEST-VOICE-S01-001']};
               const validGuest=h.sceneReadiness(guestScene);
               const wrongScope=h.sceneReadiness({...guestScene,characterLog:guestScene.characterLog.replaceAll('S01','E01'),dialogue:guestScene.dialogue.replaceAll('S01','E01'),guestCharacterIds:['GUEST-CHAR-E01-001'],guestVoiceIds:['GUEST-VOICE-E01-001']});
               const unknownCore=h.sceneReadiness({...guestScene,characterLog:'CHAR-999 — unapproved character.',guestCharacterIds:[],guestVoiceIds:[],characterIds:['CHAR-999'],dialogue:'NONE'});
@@ -248,8 +248,10 @@ jobs:
               const validTimeline='FINAL TIMELINE & RUNTIME VERIFICATION\nTIMELINE: 00:00–00:15 | 15 SECONDS\nTIMELINE: 00:15–00:30 | 15 SECONDS\nTOTAL SCENES: 2\nTOTAL RUNTIME: EXACTLY 30 SECONDS';
               const validTime=h.breakdownTimelineAudit(validTimeline,[{},{}]);
               const invalidTime=h.breakdownTimelineAudit(validTimeline.replace('00:15–00:30','00:16–00:30'),[{},{}]);
-              const parsedGuest=h.parseBreakdown('SCENE 01 — Guest\nCHARACTER IDS: GUEST-CHAR-S01-001\nVOICE IDS: GUEST-VOICE-S01-001\nLOCATION ID: LOC-001\nDURATION: EXACTLY 15 SECONDS\nACTION: Guest enters.');
-              return {validStory,incompleteStory,validGuest,wrongScope,unknownCore,noContinuity,validTime,invalidTime,parsedGuest:parsedGuest[0]};
+              const parsedGuest=h.parseBreakdown('SCENE 01 — Guest\nSTART STATE: Guest Rabbit stands beside the oak desk; the silver key rests on it.\nCHARACTER IDS: GUEST-CHAR-S01-001\nVOICE IDS: GUEST-VOICE-S01-001\nLOCATION ID: LOC-001\nDURATION: EXACTLY 15 SECONDS\nACTION: Guest enters.');
+              const continuityGood=h.continuitySequenceAudit([{continuity:'MIRA ends beside the oak desk; the silver key remains on the desk.'},{startState:'MIRA ends beside the oak desk; the silver key remains on the desk.'}]);
+              const continuityBad=h.continuitySequenceAudit([{continuity:'MIRA ends beside the oak desk; the silver key remains on the desk.'},{startState:'MIRA starts at the village gate; no key is visible.'}]);
+              return {validStory,incompleteStory,validGuest,wrongScope,unknownCore,noContinuity,validTime,invalidTime,parsedGuest:parsedGuest[0],continuityGood,continuityBad};
             },approvedStory);
             if(!preflightAudit.validStory.ready||preflightAudit.validStory.runtime!==30) throw new Error('Viral story completeness/runtime preflight failed: '+JSON.stringify(preflightAudit.validStory));
             if(preflightAudit.incompleteStory.ready) throw new Error('Viral story preflight accepted an incomplete story outline');
@@ -259,6 +261,8 @@ jobs:
             if(!preflightAudit.noContinuity.blocking.some(x=>x.includes('CONTINUITY is missing'))) throw new Error('Scene build preflight did not block missing continuity');
             if(!preflightAudit.validTime.ready||preflightAudit.invalidTime.ready) throw new Error('Cumulative timeline verification did not reject an incorrect timeline');
             if(!preflightAudit.parsedGuest.guestCharacterIds.includes('GUEST-CHAR-S01-001')||!preflightAudit.parsedGuest.guestVoiceIds.includes('GUEST-VOICE-S01-001')) throw new Error('Scene parser failed to preserve short-scoped guest IDs');
+            if(preflightAudit.parsedGuest.startState!=='Guest Rabbit stands beside the oak desk; the silver key rests on it.') throw new Error('Scene parser failed to preserve START STATE');
+            if(!preflightAudit.continuityGood.ready||preflightAudit.continuityBad.ready) throw new Error('Scene-to-scene continuity matching failed to detect a changed opening state');
             console.log('PASS: STORY + SCENE PREFLIGHT — completeness, runtime, timeline, continuity, approved IDs and guest scope verified');
 
             // Explicit Viral Shorts tests: story paste, breakdown command, generated breakdown paste,
