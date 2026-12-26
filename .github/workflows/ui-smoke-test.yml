@@ -3,6 +3,8 @@ name: AnimalVerse UI Smoke Test
 on:
   push:
     branches: [main, master]
+  pull_request:
+    branches: [main, master]
   workflow_dispatch:
 
 jobs:
@@ -25,7 +27,7 @@ jobs:
           approval_rules=['VIEW-ONLY','obtain explicit user approval','Never alter a permanent ID','require explicit confirmation','single authority']
           for rule in approval_rules:
             assert rule in s, f'Missing change-approval safeguard: {rule}'
-          for rule in ['No on-screen text, captions, subtitles, logos or watermarks','CINEMATIC PHOTOREALISTIC ANTHROPOMORPHIC ANIMALS','no vocals, singing or lyrics']:
+          for rule in ['No on-screen text, captions, subtitles, logos or watermarks','CINEMATIC PHOTOREALISTIC ANTHROPOMORPHIC ANIMALS','no vocals, singing or lyrics','PIKU RELATIONSHIP / ADDRESS LOCK','PIKU must not address SHERU BHAI as “বাবা”']:
             assert rule in s, f'Missing production quality guardrail: {rule}'
           print('Character Manager governance: PASS — read-only UI, approval safeguards and canonical library policy verified')
           print('AI prompt guardrails: PASS — photorealistic animal style, no text/watermarks and instrumental-only audio policy verified')
@@ -221,6 +223,19 @@ jobs:
             for(const required of ['FIRST RESPONSE','TREND CHECK','STORY SHAPE','RUNTIME:','PERMANENT CHARACTER LIBRARY','PERMANENT VOICE LIBRARY','APPROVED LOCATION LIBRARY','MASTER LOCKS','AUDIO:','VISUAL OUTPUT:','WORKFLOW:','OUTPUT RULE:']) if(!viralStarter.includes(required)) throw new Error('Viral COPY STARTER missing required instruction: '+required);
             if(viralStarter.includes('SERIES MEMORY:')||viralStarter.includes('SERIES BIBLE:')||viralStarter.includes('EPISODE HANDOFF:')) throw new Error('Viral COPY STARTER leaked actual episode continuity data');
             console.log('PASS: VIRAL COPY STARTER CONTENT — hook, runtime, libraries, audio, visual and standalone workflow verified');
+            const relationshipAudit=await page.evaluate(()=>{
+              const e=JSON.parse(localStorage.getItem('animalverseStudio_premium_v2')||'{}').viralShorts?.[0]||{};
+              const chars=e.characters||[],voices=e.voices||[];
+              const piku=chars.find(c=>c.id==='CHAR-009'),sheru=chars.find(c=>c.id==='CHAR-001');
+              const zubi=chars.find(c=>c.id==='CHAR-003');
+              const invalid=window.__animalVerseTestHooks.bengaliDialogueAudit({dialogue:'CHAR-009 | VOICE-009 | PIKU: বাবা, আমি তো কিছুই করিনি!'}, {characters:[piku,sheru],voices});
+              const valid=window.__animalVerseTestHooks.bengaliDialogueAudit({dialogue:'CHAR-009 | VOICE-009 | PIKU: শেরু ভাই, আমি তো কিছুই করিনি!'}, {characters:[piku,sheru],voices});
+              const familyValid=window.__animalVerseTestHooks.bengaliDialogueAudit({dialogue:'CHAR-003 | VOICE-003 | ZUBI: বাবা, আমি এসেছি!'}, {characters:[zubi,sheru],voices});
+              return {invalid:invalid.blocking,valid:valid.blocking,familyValid:familyValid.blocking};
+            });
+            if(!relationshipAudit.invalid.some(x=>x.includes('must not address SHERU BHAI'))) throw new Error('Relationship audit failed to block PIKU calling SHERU BHAI “বাবা”');
+            if(relationshipAudit.valid.length||relationshipAudit.familyValid.length) throw new Error('Relationship audit incorrectly blocked an approved “শেরু ভাই” or ZUBI-to-SHERU “বাবা” address');
+            console.log('PASS: CANON RELATIONSHIP AUDIT — blocks PIKU→SHERU parental address while preserving approved family address');
 
             // Explicit Viral Shorts tests: story paste, breakdown command, generated breakdown paste,
             // scene build, scene command and final video-prompt clipboard.
