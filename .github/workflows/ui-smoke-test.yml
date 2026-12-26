@@ -422,7 +422,7 @@ jobs:
             const legacyBackup={
               episodes:[{
                 id:'legacy-episode-1',number:4,title:'Legacy Test Episode',story:'LEGACY STORY MUST SURVIVE',
-                breakdown:'LEGACY BREAKDOWN MUST SURVIVE',ratio:'16:9',videoType:'Long',sceneDuration:'15',
+                breakdown:'LEGACY BREAKDOWN MUST SURVIVE',seriesMemory:'LATEST APPROVED EPISODE HANDOFF — Episode 3 completed.',ratio:'16:9',videoType:'Long',sceneDuration:'15',
                 characters:[
                   {id:'CHAR-001',name:'OLD ROKO NAME',description:'OUTDATED CHARACTER LOCK'},
                   {id:'CUSTOM-CHAR-01',name:'User Custom Character',description:'Keep this custom entry'}
