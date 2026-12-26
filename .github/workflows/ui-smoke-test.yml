@@ -236,10 +236,9 @@ jobs:
             if(!relationshipAudit.invalid.some(x=>x.includes('must not address SHERU BHAI'))) throw new Error('Relationship audit failed to block PIKU calling SHERU BHAI “বাবা”');
             if(relationshipAudit.valid.length||relationshipAudit.familyValid.length) throw new Error('Relationship audit incorrectly blocked an approved “শেরু ভাই” or ZUBI-to-SHERU “বাবা” address');
             console.log('PASS: CANON RELATIONSHIP AUDIT — blocks PIKU→SHERU parental address while preserving approved family address');
-            const preflightAudit=await page.evaluate(()=>{
-              const e=JSON.parse(localStorage.getItem('animalverseStudio_premium_v2')||'{}').viralShorts?.[0]||{};
+            const preflightAudit=await page.evaluate(story=>{
               const h=window.__animalVerseTestHooks;
-              const validStory=h.viralStoryReadiness(e.story);
+              const validStory=h.viralStoryReadiness(story);
               const incompleteStory=h.viralStoryReadiness('শুধু একটি অসম্পূর্ণ গল্পের ধারণা।');
               const guestScene={action:'The guest rabbit returns the silver key.',props:'One silver key.',expressions:'Careful and relieved.',dialogue:'GUEST-CHAR-S01-001 | GUEST-VOICE-S01-001 | Guest Rabbit: চাবিটা এখানে রাখছি।',camera:'Medium shot.',continuity:'Guest Rabbit ends beside the oak desk; the key rests on the desk.',characterLog:'GUEST-CHAR-S01-001 — Guest Rabbit, adult rabbit guest. GUEST-VOICE-S01-001 — clear Bangladesh Bengali female guest voice.',locationId:'LOC-001',guestCharacterIds:['GUEST-CHAR-S01-001'],guestVoiceIds:['GUEST-VOICE-S01-001']};
               const validGuest=h.sceneReadiness(guestScene);
@@ -251,7 +250,7 @@ jobs:
               const invalidTime=h.breakdownTimelineAudit(validTimeline.replace('00:15–00:30','00:16–00:30'),[{},{}]);
               const parsedGuest=h.parseBreakdown('SCENE 01 — Guest\nCHARACTER IDS: GUEST-CHAR-S01-001\nVOICE IDS: GUEST-VOICE-S01-001\nLOCATION ID: LOC-001\nDURATION: EXACTLY 15 SECONDS\nACTION: Guest enters.');
               return {validStory,incompleteStory,validGuest,wrongScope,unknownCore,noContinuity,validTime,invalidTime,parsedGuest:parsedGuest[0]};
-            });
+            },approvedStory);
             if(!preflightAudit.validStory.ready||preflightAudit.validStory.runtime!==30) throw new Error('Viral story completeness/runtime preflight failed: '+JSON.stringify(preflightAudit.validStory));
             if(preflightAudit.incompleteStory.ready) throw new Error('Viral story preflight accepted an incomplete story outline');
             if(!preflightAudit.validGuest.ready) throw new Error('Correct short-scoped guest IDs were not accepted: '+JSON.stringify(preflightAudit.validGuest.blocking));
