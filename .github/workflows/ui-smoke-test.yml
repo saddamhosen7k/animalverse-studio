@@ -496,6 +496,7 @@ jobs:
             // Auto-save must retain story and breakdown after a fresh page load.
             await page.locator('#storyInput').evaluate(el=>{el.value='AUTOSAVE STORY PERSISTENCE';el.dispatchEvent(new Event('input',{bubbles:true}))});
             await page.locator('#breakdownInput').evaluate(el=>{el.value='SCENE 01 — COPY TEST\nCHARACTER IDS: CHAR-001\nVOICE IDS: VOICE-001\nLOCATION ID: LOC-001\nDIALOGUE: কী খবর?';el.dispatchEvent(new Event('input',{bubbles:true}))});
+            await page.locator('#approveStory').click();
             await page.waitForFunction(()=>{
               const e=JSON.parse(localStorage.getItem('animalverseStudio_premium_v2')||'{}').episodes?.[0];
               return e?.story==='AUTOSAVE STORY PERSISTENCE'&&e?.breakdown?.includes('COPY TEST');
