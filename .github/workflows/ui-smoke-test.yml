@@ -343,6 +343,7 @@ jobs:
             await page.locator('#pasteBreakdown').click();
             await page.waitForFunction(t=>document.querySelector('#breakdownInput').value===t,viral45Breakdown);
             const approved45Story='STORY TITLE: The Village Key\nSELECTED RUNTIME: 45 seconds — three scenes preserve all story beats.\nCAST: SHERU BHAI (CHAR-001 / VOICE-001).\nLOCATION: LOC-001 — Sunvale Valley main village.\nPROPS: One silver key and one oak desk.\nCOMPLETE STORY: SHERU BHAI enters the village square, notices a silver key on the oak desk, picks it up to inspect it, then realizes it belongs on the desk and carefully returns it. He smiles with relief.\nEXACT DIALOGUE: NONE — SILENT STORY.\nBEAT CHECK: Hook — SHERU enters; Escalation — he notices and inspects the key; Twist — the key belongs on the desk; Payoff — he returns it and smiles.\nSTORY COMPLETENESS CHECK: PASS — actions, prop transfers and final reaction are fully defined.';
+            await page.locator('#clearStory').click();
             await page.evaluate(t=>navigator.clipboard.writeText(t),approved45Story);
             await page.locator('#pasteStory').click();
             await page.waitForFunction(t=>document.querySelector('#storyInput').value===t,approved45Story);
