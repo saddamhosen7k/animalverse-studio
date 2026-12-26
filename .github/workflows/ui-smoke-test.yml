@@ -108,7 +108,7 @@ jobs:
             await page.waitForFunction(t=>document.querySelector('#storyInput').value===t,approvedStory);
 
             await page.locator('#breakdownBox summary').click();
-            await page.evaluate(()=>navigator.clipboard.writeText('SCENE 01 — Opening\nCHARACTER IDS: CHAR-008\nVOICE IDS: NONE\nLOCATION ID: LOC-001\nDURATION: EXACTLY 15 SECONDS\nCHARACTER LOG: CHAR-008 MIRA — approved permanent rabbit identity.\nACTION: MIRA enters a quiet library.\nPROPS: The silver key is not yet shown as missing.\nThe key remains on the oak desk.\nEXPRESSIONS: MIRA looks curious, not frightened.\nDIALOGUE: No dialogue.\nCAMERA: Wide shot.\nCONTINUITY: MIRA ends beside the oak desk; the silver key remains on the desk in its original position.'));
+            await page.evaluate(()=>navigator.clipboard.writeText('SCENE 01 — Opening\nCHARACTER IDS: CHAR-008\nVOICE IDS: NONE\nLOCATION ID: LOC-001\nDURATION: EXACTLY 15 SECONDS\nCHARACTER LOG: CHAR-008 MIRA — approved permanent rabbit identity.\nSTART STATE: MIRA stands at the archive entrance; the silver key rests on the oak desk.\nACTION: MIRA enters a quiet library.\nPROPS: The silver key is not yet shown as missing.\nThe key remains on the oak desk.\nEXPRESSIONS: MIRA looks curious, not frightened.\nDIALOGUE: No dialogue.\nCAMERA: Wide shot.\nCONTINUITY: MIRA ends beside the oak desk; the silver key remains on the desk in its original position.'));
             await page.locator('#pasteBreakdown').click();
             await page.waitForFunction(()=>document.querySelector('#breakdownInput').value.includes('SCENE 01'));
 
@@ -140,7 +140,7 @@ jobs:
             console.log('PASS: EPISODE IMAGE-TO-VIDEO COMMANDS — image command defines frame 0; video command uses the attached still and forbids replacement/T2V');
 
             // Exercise actual permanent Character / Voice / Location lock resolution using the normal UI flow.
-            const lockedBreakdown='SCENE 01 — Sheru greets the village\nCHARACTER IDS: CHAR-001\nVOICE IDS: VOICE-001\nLOCATION ID: LOC-001\nDURATION: exactly 15 seconds\nCHARACTER LOG: CHAR-001 SHERU BHAI; preserve approved permanent identity and outfit.\nACTION: SHERU BHAI walks along the village path and greets the camera.\nPROPS: NONE.\nEXPRESSIONS: Warm, confident greeting.\nDIALOGUE: CHAR-001 | VOICE-001 | SHERU BHAI: সবাই কেমন আছো?\nCAMERA: Medium tracking shot, eye-level.\nCONTINUITY: Keep SHERU BHAI identity, permanent outfit and village geography unchanged.';
+            const lockedBreakdown='SCENE 01 — Sheru greets the village\nCHARACTER IDS: CHAR-001\nVOICE IDS: VOICE-001\nLOCATION ID: LOC-001\nDURATION: exactly 15 seconds\nCHARACTER LOG: CHAR-001 SHERU BHAI; preserve approved permanent identity and outfit.\nSTART STATE: SHERU BHAI stands on the village path; the silver key remains on the oak desk.\nACTION: SHERU BHAI walks along the village path and greets the camera.\nPROPS: NONE.\nEXPRESSIONS: Warm, confident greeting.\nDIALOGUE: CHAR-001 | VOICE-001 | SHERU BHAI: সবাই কেমন আছো?\nCAMERA: Medium tracking shot, eye-level.\nCONTINUITY: Keep SHERU BHAI identity, permanent outfit and village geography unchanged.';
             await page.locator('#storyTab').click();
             await page.waitForFunction(()=>document.querySelector('#storyView')?.classList.contains('active'));
             await page.locator('#breakdownBox').evaluate(e=>{e.open=false});
@@ -240,7 +240,7 @@ jobs:
               const h=window.__animalVerseTestHooks;
               const validStory=h.viralStoryReadiness(story);
               const incompleteStory=h.viralStoryReadiness('শুধু একটি অসম্পূর্ণ গল্পের ধারণা।');
-              const guestScene={action:'The guest rabbit returns the silver key.',props:'One silver key.',expressions:'Careful and relieved.',dialogue:'GUEST-CHAR-S01-001 | GUEST-VOICE-S01-001 | Guest Rabbit: চাবিটা এখানে রাখছি।',camera:'Medium shot.',continuity:'Guest Rabbit ends beside the oak desk; the key rests on the desk.',characterLog:'GUEST-CHAR-S01-001 — Guest Rabbit, adult rabbit guest. GUEST-VOICE-S01-001 — clear Bangladesh Bengali female guest voice.',locationId:'LOC-001',guestCharacterIds:['GUEST-CHAR-S01-001'],guestVoiceIds:['GUEST-VOICE-S01-001']};
+              const guestScene={startState:'Guest Rabbit stands beside the oak desk; the silver key rests on it.',action:'The guest rabbit returns the silver key.',props:'One silver key.',expressions:'Careful and relieved.',dialogue:'GUEST-CHAR-S01-001 | GUEST-VOICE-S01-001 | Guest Rabbit: চাবিটা এখানে রাখছি।',camera:'Medium shot.',continuity:'Guest Rabbit ends beside the oak desk; the key rests on the desk.',characterLog:'GUEST-CHAR-S01-001 — Guest Rabbit, adult rabbit guest. GUEST-VOICE-S01-001 — clear Bangladesh Bengali female guest voice.',locationId:'LOC-001',guestCharacterIds:['GUEST-CHAR-S01-001'],guestVoiceIds:['GUEST-VOICE-S01-001']};
               const validGuest=h.sceneReadiness(guestScene);
               const wrongScope=h.sceneReadiness({...guestScene,characterLog:guestScene.characterLog.replaceAll('S01','E01'),dialogue:guestScene.dialogue.replaceAll('S01','E01'),guestCharacterIds:['GUEST-CHAR-E01-001'],guestVoiceIds:['GUEST-VOICE-E01-001']});
               const unknownCore=h.sceneReadiness({...guestScene,characterLog:'CHAR-999 — unapproved character.',guestCharacterIds:[],guestVoiceIds:[],characterIds:['CHAR-999'],dialogue:'NONE'});
@@ -248,8 +248,11 @@ jobs:
               const validTimeline='FINAL TIMELINE & RUNTIME VERIFICATION\nTIMELINE: 00:00–00:15 | 15 SECONDS\nTIMELINE: 00:15–00:30 | 15 SECONDS\nTOTAL SCENES: 2\nTOTAL RUNTIME: EXACTLY 30 SECONDS';
               const validTime=h.breakdownTimelineAudit(validTimeline,[{},{}]);
               const invalidTime=h.breakdownTimelineAudit(validTimeline.replace('00:15–00:30','00:16–00:30'),[{},{}]);
-              const parsedGuest=h.parseBreakdown('SCENE 01 — Guest\nCHARACTER IDS: GUEST-CHAR-S01-001\nVOICE IDS: GUEST-VOICE-S01-001\nLOCATION ID: LOC-001\nDURATION: EXACTLY 15 SECONDS\nACTION: Guest enters.');
-              return {validStory,incompleteStory,validGuest,wrongScope,unknownCore,noContinuity,validTime,invalidTime,parsedGuest:parsedGuest[0]};
+              const parsedGuest=h.parseBreakdown('SCENE 01 — Guest\nSTART STATE: Guest Rabbit stands beside the oak desk; the silver key rests on it.\nCHARACTER IDS: GUEST-CHAR-S01-001\nVOICE IDS: GUEST-VOICE-S01-001\nLOCATION ID: LOC-001\nDURATION: EXACTLY 15 SECONDS\nACTION: Guest enters.');
+              // Regression: the next scene's frame-0 state must match the previous scene's exact ending state.
+              const continuityGood=h.continuitySequenceAudit([{continuity:'MIRA ends beside the oak desk; the silver key remains on the desk.'},{startState:'MIRA ends beside the oak desk; the silver key remains on the desk.'}]);
+              const continuityBad=h.continuitySequenceAudit([{continuity:'MIRA ends beside the oak desk; the silver key remains on the desk.'},{startState:'MIRA starts at the village gate; no key is visible.'}]);
+              return {validStory,incompleteStory,validGuest,wrongScope,unknownCore,noContinuity,validTime,invalidTime,parsedGuest:parsedGuest[0],continuityGood,continuityBad};
             },approvedStory);
             if(!preflightAudit.validStory.ready||preflightAudit.validStory.runtime!==30) throw new Error('Viral story completeness/runtime preflight failed: '+JSON.stringify(preflightAudit.validStory));
             if(preflightAudit.incompleteStory.ready) throw new Error('Viral story preflight accepted an incomplete story outline');
@@ -259,6 +262,8 @@ jobs:
             if(!preflightAudit.noContinuity.blocking.some(x=>x.includes('CONTINUITY is missing'))) throw new Error('Scene build preflight did not block missing continuity');
             if(!preflightAudit.validTime.ready||preflightAudit.invalidTime.ready) throw new Error('Cumulative timeline verification did not reject an incorrect timeline');
             if(!preflightAudit.parsedGuest.guestCharacterIds.includes('GUEST-CHAR-S01-001')||!preflightAudit.parsedGuest.guestVoiceIds.includes('GUEST-VOICE-S01-001')) throw new Error('Scene parser failed to preserve short-scoped guest IDs');
+            if(preflightAudit.parsedGuest.startState!=='Guest Rabbit stands beside the oak desk; the silver key rests on it.') throw new Error('Scene parser failed to preserve START STATE');
+            if(!preflightAudit.continuityGood.ready||preflightAudit.continuityBad.ready) throw new Error('Scene-to-scene continuity matching failed to detect a changed opening state');
             console.log('PASS: STORY + SCENE PREFLIGHT — completeness, runtime, timeline, continuity, approved IDs and guest scope verified');
 
             // Explicit Viral Shorts tests: story paste, breakdown command, generated breakdown paste,
@@ -282,24 +287,26 @@ jobs:
             LOCATION ID: LOC-001
             DURATION: exactly 15 seconds
             CHARACTER LOG: SHERU BHAI and ZAYAN, same approved identities; ZAYAN wears his permanent royal-blue-and-white prince outfit.
+            START STATE: SHERU BHAI and ZAYAN stand beside the oak desk; the silver key rests on the desk.
             ACTION: SHERU BHAI and ZAYAN find a silver key on the oak desk.
             PROPS: Silver key; oak desk.
             EXPRESSIONS: Curious and relieved.
             DIALOGUE: CHAR-001 | VOICE-001 | SHERU BHAI: চাবিটা পেলাম!
             CAMERA: Medium shot.
-            CONTINUITY: Keep the key visible.
+            CONTINUITY: SHERU BHAI holds the same silver key beside the oak desk; ZAYAN stands to his left.
             SCENE 02 — Return the key
             CHARACTER IDS: CHAR-001, CHAR-007
             VOICE IDS: VOICE-001, VOICE-007
             LOCATION ID: LOC-001
             DURATION: exactly 15 seconds
             CHARACTER LOG: SHERU BHAI and ZAYAN, same approved identities; ZAYAN wears his permanent royal-blue-and-white prince outfit.
+            START STATE: SHERU BHAI holds the same silver key beside the oak desk; ZAYAN stands to his left.
             ACTION: SHERU BHAI and ZAYAN return the silver key to the oak desk.
             PROPS: Same silver key; same oak desk.
             EXPRESSIONS: Calm and satisfied.
             DIALOGUE: NONE
             CAMERA: Close-up then medium shot.
-            CONTINUITY: The same key remains visible and ends on the oak desk.\n\nFINAL TIMELINE & RUNTIME VERIFICATION\nTIMELINE: 00:00–00:15 | 15 SECONDS\nTIMELINE: 00:15–00:30 | 15 SECONDS\nTOTAL SCENES: 2\nTOTAL RUNTIME: EXACTLY 30 SECONDS\nVERIFICATION: 2 × 15 seconds = 30 seconds.`;
+            CONTINUITY: Final frame: the same key rests on the oak desk; SHERU BHAI and ZAYAN stand beside it.\n\nFINAL TIMELINE & RUNTIME VERIFICATION\nTIMELINE: 00:00–00:15 | 15 SECONDS\nTIMELINE: 00:15–00:30 | 15 SECONDS\nTOTAL SCENES: 2\nTOTAL RUNTIME: EXACTLY 30 SECONDS\nVERIFICATION: 2 × 15 seconds = 30 seconds.`;
             await page.evaluate(t=>navigator.clipboard.writeText(t),viralBreakdown);
             await page.locator('#pasteBreakdown').click();
             await page.waitForFunction(()=>document.querySelector('#breakdownInput').value.includes('SCENE 01'));
@@ -318,16 +325,16 @@ jobs:
             const viral45Breakdown=[
               'SCENE 01 — Viral 45s opening','CHARACTER IDS: CHAR-001','VOICE IDS: VOICE-001','LOCATION ID: LOC-001',
               'DURATION: EXACTLY 15 SECONDS','CHARACTER LOG: CHAR-001 SHERU BHAI; approved permanent identity and outfit.',
-              'ACTION: SHERU BHAI enters the village square.','PROPS: NONE.','EXPRESSIONS: Calm and alert.',
-              'DIALOGUE: NONE','CAMERA: Wide establishing shot.','CONTINUITY: SHERU BHAI ends beside the village oak.',
+              'START STATE: SHERU BHAI stands at the edge of the village square; the oak desk is empty.','ACTION: SHERU BHAI enters the village square.','PROPS: NONE.','EXPRESSIONS: Calm and alert.',
+              'DIALOGUE: NONE','CAMERA: Wide establishing shot.','CONTINUITY: SHERU BHAI ends beside the village oak; the oak desk is empty.',
               'SCENE 02 — Viral 45s escalation','CHARACTER IDS: CHAR-001','VOICE IDS: VOICE-001','LOCATION ID: LOC-001',
               'DURATION: EXACTLY 15 SECONDS','CHARACTER LOG: CHAR-001 SHERU BHAI; same approved identity and outfit.',
-              'ACTION: SHERU BHAI notices a silver key on the oak desk.','PROPS: One silver key and the oak desk.',
+              'START STATE: SHERU BHAI ends beside the village oak; the oak desk is empty.','ACTION: SHERU BHAI notices a silver key on the oak desk.','PROPS: One silver key and the oak desk.',
               'EXPRESSIONS: Curious and focused.','DIALOGUE: NONE','CAMERA: Medium close-up.',
-              'CONTINUITY: SHERU BHAI holds the same silver key in his right hand.',
+              'CONTINUITY: SHERU BHAI holds the same silver key in his right hand beside the oak desk.',
               'SCENE 03 — Viral 45s payoff','CHARACTER IDS: CHAR-001','VOICE IDS: VOICE-001','LOCATION ID: LOC-001',
               'DURATION: EXACTLY 15 SECONDS','CHARACTER LOG: CHAR-001 SHERU BHAI; same approved identity and outfit.',
-              'ACTION: SHERU BHAI returns the key to the desk and smiles.','PROPS: The same silver key and oak desk.',
+              'START STATE: SHERU BHAI holds the same silver key in his right hand beside the oak desk.','ACTION: SHERU BHAI returns the key to the desk and smiles.','PROPS: The same silver key and oak desk.',
               'EXPRESSIONS: Relieved and satisfied.','DIALOGUE: NONE','CAMERA: Medium shot.',
               'CONTINUITY: Final frame: the same key rests on the oak desk; SHERU BHAI stands beside it.',
               'FINAL TIMELINE & RUNTIME VERIFICATION',
@@ -508,7 +515,7 @@ jobs:
             });
 
             // Remaining controls: previous/next scene, prompt limit/counter, and clear buttons.
-            const twoScenes='SCENE 01 — First scene\nCHARACTER IDS: CHAR-008\nVOICE IDS: NONE\nLOCATION ID: LOC-001\nDURATION: EXACTLY 15 SECONDS\nCHARACTER LOG: CHAR-008 MIRA — approved permanent rabbit identity.\nACTION: MIRA enters the library.\nPROPS: NONE.\nEXPRESSIONS: Curious.\nDIALOGUE: NONE\nCAMERA: Wide shot.\nCONTINUITY: MIRA ends beside the oak desk.\nSCENE 02 — Second scene\nCHARACTER IDS: CHAR-008\nVOICE IDS: NONE\nLOCATION ID: LOC-001\nDURATION: EXACTLY 15 SECONDS\nCHARACTER LOG: CHAR-008 MIRA — same approved identity and outfit.\nACTION: MIRA picks up the silver key from the desk.\nPROPS: One silver key and the same oak desk.\nEXPRESSIONS: Focused and gentle.\nDIALOGUE: NONE\nCAMERA: Medium shot.\nCONTINUITY: MIRA ends holding the same silver key beside the desk.';
+            const twoScenes='SCENE 01 — First scene\nCHARACTER IDS: CHAR-008\nVOICE IDS: NONE\nLOCATION ID: LOC-001\nDURATION: EXACTLY 15 SECONDS\nCHARACTER LOG: CHAR-008 MIRA — approved permanent rabbit identity.\nSTART STATE: MIRA stands at the archive entrance; the oak desk is ahead.\nACTION: MIRA enters the library.\nPROPS: NONE.\nEXPRESSIONS: Curious.\nDIALOGUE: NONE\nCAMERA: Wide shot.\nCONTINUITY: MIRA ends beside the oak desk; the silver key remains on the desk.\nSCENE 02 — Second scene\nCHARACTER IDS: CHAR-008\nVOICE IDS: NONE\nLOCATION ID: LOC-001\nDURATION: EXACTLY 15 SECONDS\nCHARACTER LOG: CHAR-008 MIRA — same approved identity and outfit.\nSTART STATE: MIRA ends beside the oak desk; the silver key remains on the desk.\nACTION: MIRA picks up the silver key from the desk.\nPROPS: One silver key and the same oak desk.\nEXPRESSIONS: Focused and gentle.\nDIALOGUE: NONE\nCAMERA: Medium shot.\nCONTINUITY: MIRA ends holding the same silver key beside the desk.';
             await page.evaluate(t=>navigator.clipboard.writeText(t),twoScenes);
             await page.locator('#pasteBreakdown').click();
             await page.waitForFunction(()=>document.querySelector('#breakdownInput').value.includes('SCENE 02'));
@@ -726,18 +733,20 @@ jobs:
               'LOCATION ID: LOC-001',
               'DURATION: 99 seconds',
               'CHARACTER LOG: CHAR-001 SHERU BHAI — approved permanent identity and outfit.',
+              'START STATE: SHERU BHAI stands on the approved village path; the silver key remains on the oak desk.',
               'ACTION: SHERU BHAI walks along the approved village path and greets the camera.',
               'PROPS: A silver key remains visible on the oak desk and is not missing.',
               'EXPRESSIONS: SHERU BHAI looks calm and confident.',
               'DIALOGUE: CHAR-001 | VOICE-001 | SHERU BHAI: সবাই ভালো আছো?',
               'CAMERA: Medium eye-level tracking shot.',
-              'CONTINUITY: Keep the same identity, outfit, key state and screen direction.',
+              'CONTINUITY: SHERU BHAI ends beside the oak desk; the silver key remains visible on the desk.',
               'SCENE 02 — Minimum Duration Edge Test',
               'CHARACTER IDS: CHAR-001',
               'VOICE IDS: NONE',
               'LOCATION ID: LOC-001',
               'DURATION: 1 second',
               'CHARACTER LOG: CHAR-001 SHERU BHAI — same approved permanent identity and outfit.',
+              'START STATE: SHERU BHAI ends beside the oak desk; the silver key remains visible on the desk.',
               'ACTION: SHERU BHAI pauses beside the same village path.',
               'PROPS: NONE.',
               'EXPRESSIONS: Calm pause.',
@@ -781,6 +790,7 @@ jobs:
               'LOCATION ID: LOC-999',
               'DURATION: exactly 15 seconds',
               'CHARACTER LOG: CHAR-999 UNKNOWN GUEST',
+              'START STATE: The approved room is empty; no prop is visible.',
               'ACTION: An unknown guest enters the approved room.',
               'PROPS: A case marked VOICE-998 is placed on the table.',
               'EXPRESSIONS: Keep CHAR-998 identity details out of frame.',
