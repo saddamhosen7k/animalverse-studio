@@ -878,10 +878,11 @@ let lines=String(txt||'').replace(/\r/g,'').split('\n'),out=[],cur=null,section=
 const add=(key,value)=>{if(!value)return;cur[key]=(cur[key]?cur[key]+'\n':'')+value};
 const finish=()=>{if(!cur)return;cur.story=(cur.action||'').trim();cur.characterIds=[...new Set(cur.characterIds||[])];cur.voiceIds=[...new Set(cur.voiceIds||[])];cur.locationIds=[...new Set(cur.locationIds||[])];cur.guestCharacterIds=[...new Set(cur.guestCharacterIds||[])];cur.guestVoiceIds=[...new Set(cur.guestVoiceIds||[])];out.push(cur);cur=null;section=''};
 for(let raw of lines){
- const line=raw.trim();if(/^\x60{3}/.test(line))continue;
+ const rawTrimmed=raw.trim();if(/^\x60{3}/.test(rawTrimmed))continue;
+ const line=rawTrimmed.replace(/^\s*(?:[-*+]\s+|\d+[.)]\s+)/,'').replace(/\*\*/g,'').replace(/__/g,'').replace(/`/g,'').replace(/[：﹕]/g,':').replace(/\u00a0/g,' ').trim();
  let heading=line.normalize('NFKC').replace(/[\u200b-\u200d\uFEFF]/g,'').replace(/[\u00a0\u2000-\u200b\u202f\u205f\u3000]/g,' ').replace(/^#{1,4}\s*/,'').replace(/\*\*/g,'').trim();
  let h=heading.match(/^SCENE\s*0*(\d+)\s*(?:[:：—–|\-]\s*)(?!\d{1,2}:\d{2}\b|=)(.+)$/i);
- if(h){finish();cur={number:+h[1],title:(h[2]||'').trim()||'Scene '+h[1],story:'',action:'',startState:'',props:'',expressions:'',notes:'',dialogue:'',camera:'',continuity:'',characterLog:'',sourceStoryBeats:'',characterIds:[],voiceIds:[],locationIds:[],guestCharacterIds:[],guestVoiceIds:[],duration:''};section='action';continue}
+ if(h){finish();cur={number:+h[1],title:(h[2]||'').trim()||'Scene '+h[1],story:'',action:'',startState:'',props:'',expressions:'',notes:'',dialogue:'',camera:'',continuity:'',characterLog:'',sourceStoryBeats:'',characterIds:[],voiceIds:[],locationIds:[],guestCharacterIds:[],guestVoiceIds:[],duration:'',durationLineCount:0,durationRaw:''};section='action';continue}
  if(/^FINAL TIMELINE\s*&\s*RUNTIME VERIFICATION\b/i.test(line))break;
  if(!cur)continue;
  if(/^SCENE\s*:\s*\d+\s*$/i.test(line))continue;
@@ -893,7 +894,7 @@ for(let raw of lines){
  if((m=line.match(/^(?:CHARACTERS?|CHARACTER IDS?|CAST IDS?)\s*:\s*(.*)$/i))){section='characters';for(const id of m[1].match(/CHAR-\d{3}/gi)||[])cur.characterIds.push(id.toUpperCase());for(const id of m[1].match(/VOICE-\d{3}/gi)||[])cur.voiceIds.push(id.toUpperCase());for(const id of m[1].match(/GUEST-CHAR-[SE]\d{2}-\d{3}/gi)||[])cur.guestCharacterIds.push(id.toUpperCase());continue}
  if((m=line.match(/^(?:VOICES?|VOICE IDS?|VOICE MAP)\s*:\s*(.*)$/i))){section='voices';for(const id of m[1].match(/VOICE-\d{3}/gi)||[])cur.voiceIds.push(id.toUpperCase());for(const id of m[1].match(/GUEST-VOICE-[SE]\d{2}-\d{3}/gi)||[])cur.guestVoiceIds.push(id.toUpperCase());continue}
  if((m=line.match(/^(?:APPROVED\s+)?LOCATION(?:\s+ID|\s+IDS)?\s*:\s*(.*)$/i))){section='location';for(const id of m[1].match(/LOC-\d{3}/gi)||[])cur.locationIds.push(id.toUpperCase());continue}
- if((m=line.match(/^DURATION\s*:\s*(.*)$/i))){let d=m[1].match(/(\d+(?:\.\d+)?)\s*(?:seconds?|secs?|s)\b/i);if(d)cur.duration=d[1];section='';continue}
+ if((m=line.match(/^DURATION\s*:\s*(.*)$/i))){cur.durationLineCount=(cur.durationLineCount||0)+1;cur.durationRaw=m[1].trim();let d=m[1].match(/(?:EXACTLY\s*)?(\d+(?:\.\d+)?)\s*(?:seconds?|secs?|s)\b/i);if(d)cur.duration=d[1];section='';continue}
  if((m=line.match(/^CHARACTER LOG\s*:\s*(.*)$/i))){cur.characterLog=m[1].trim();section='characterLog';continue}
  if((m=line.match(/^(?:SCENE\s+)?ACTION(?:\s*(?:[—–-]|&)\s*[^:]*)?\s*:\s*(.*)$/i))){cur.action=m[1].trim();section='action';continue}
  if((m=line.match(/^(?:DIALOGUE(?:\s*\/\s*SPEAKER)?|SPEAKER)(?:\s*[—–-]\s*[^:]*)?\s*:\s*(.*)$/i))){cur.dialogue=m[1].trim();section='dialogue';continue}
@@ -998,7 +999,7 @@ const approval=storyApprovalAudit(e);if(!approval.ready)return notify('BUILD BLO
 let parsed=parseBreakdown(e.breakdown);
 if(!parsed.length)return notify('No compatible scene headings detected. Paste only the generated breakdown using: SCENE 01 — TITLE, then DURATION: EXACTLY 15 SECONDS.');
 const nums=parsed.map(p=>p.number);if(nums.some((n,i)=>n!==i+1))return notify('Scene numbering must be sequential: SCENE 01, SCENE 02'+(parsed.length>=3?', SCENE 03':'')+'. No extra, missing or repeated scene headings.');
-const invalid=parsed.filter(p=>Number(p.duration)!==15);if(invalid.length)return notify('Detected '+invalid.length+' scene(s) without a valid 15-second DURATION line. Every scene in this studio must be exactly 15 seconds. Check the breakdown and build again.');
+const invalid=parsed.filter(p=>Number(p.duration)!==15||(p.durationLineCount||0)!==1);if(invalid.length){const details=invalid.map(p=>'SCENE '+String(p.number).padStart(2,'0')+': '+((p.durationLineCount||0)===0?'DURATION line not detected':(p.durationLineCount>1?'duplicate DURATION lines ('+p.durationLineCount+')':'found '+(p.durationRaw||p.duration||'an unreadable value')+'; expected EXACTLY 15 SECONDS')).replace(/\s+/g,' ').trim()).join(' | ');return notify('BUILD BLOCKED — '+details+'. Use one standalone line per scene: DURATION: EXACTLY 15 SECONDS.');}
 const missingAction=parsed.filter(p=>!String(p.action||'').trim());if(missingAction.length)return notify('BUILD BLOCKED: '+missingAction.length+' scene(s) are missing ACTION. Add a clear scene-specific ACTION field; dialogue alone cannot replace visual action.');
 if(state.activeMode==='viral'&&parsed.length!==2&&parsed.length!==3)return notify('Detected '+parsed.length+' scene(s). Viral Shorts need exactly 2 scenes (30s) or 3 scenes (45s). Paste only the generated breakdown, not the original command or timeline.');
 if(state.activeMode==='viral'){const storyAudit=viralStoryReadiness(e.story);if(!storyAudit.ready)return notify('BUILD BLOCKED — approved story is incomplete: '+storyAudit.missing.join(', '));if(parsed.length!==storyAudit.runtime/15)return notify('BUILD BLOCKED — selected story runtime is '+storyAudit.runtime+' seconds, so exactly '+(storyAudit.runtime/15)+' scene(s) are required.');const timelineAudit=breakdownTimelineAudit(e.breakdown,parsed);if(!timelineAudit.ready)return notify('BUILD BLOCKED — '+timelineAudit.error);}
