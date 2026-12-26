@@ -1,6 +1,6 @@
 # ANIMALVERSE STUDIO
 
-A static, text-only cinematic animal story and text-to-video prompt production workspace.
+A static cinematic animal story and Image-to-Video prompt production workspace. The studio creates per-scene opening-frame image prompts and integrated I2V + audio commands; the generated still is attached manually in the external video tool.
 
 ## Publish with GitHub Pages
 
@@ -14,7 +14,7 @@ Expected URL: https://saddamhosen7k.github.io/animalverse-studio/
 ## Included
 
 - Long Video and Short Video modes.
-- Story command builder and scene-by-scene text-to-video prompt builder.
+- Story command builder and scene-by-scene opening-frame image prompt plus Image-to-Video + audio command builder.
 - Text-only Character, Voice, and Location libraries with stable IDs.
 - Master identity, outfit, voice, location, prop, camera, continuity, realism and output locks.
 - Previous-scene continuity notes and final-frame handoff fields.
@@ -23,7 +23,7 @@ Expected URL: https://saddamhosen7k.github.io/animalverse-studio/
 
 ## Important
 
-This studio does not generate images or request image uploads. Character identity and continuity are described through text profiles and prompt rules. Exact character or voice consistency still depends on the external video/TTS model and its reference-conditioning capabilities.
+This studio does not generate images or upload scene images. Each scene stores its own image prompt and video prompt; generate the opening-frame still externally, then attach that exact still manually as frame 0 when running the matching scene in Google Flow/Veo or PixVerse. The I2V command requires the supplied still, preserves its composition and visible state, and forbids a Text-to-Video fallback. Character identity, lip-sync and voice consistency still depend on the external video/TTS model and its reference-conditioning capabilities.
 
 Project autosave is local to the current browser. Export JSON backups regularly.
 
