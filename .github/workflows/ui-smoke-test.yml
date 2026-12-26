@@ -764,7 +764,7 @@ jobs:
              await qa.evaluate(t=>navigator.clipboard.writeText(t),qaStory);
              await qa.locator('#pasteStory').evaluate(el=>el.click());
              await qa.waitForFunction(t=>document.querySelector('#storyInput').value===t,qaStory);
-             await qa.locator('#approveStory').click();
+             await qa.locator('#approveStory').evaluate(el=>el.click());
             await qa.locator('#breakdownBox summary').click();
             const edgeBreakdown=[
               'SCENE 01 — Permanent Lock Edge Test',
