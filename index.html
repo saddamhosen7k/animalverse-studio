@@ -482,7 +482,7 @@ if(!String(s.continuity||'').trim())blocking.push('CONTINUITY is missing; specif
 }
 return{ready:blocking.length===0,warnings,blocking,counts:{characters:r.characters.length,voices:r.voices.length,locations:r.locations.length,guestCharacters:r.guestCharacterIds.length,guestVoices:r.guestVoiceIds.length}};
 }
-if(location.hostname==='127.0.0.1'||location.hostname==='localhost')window.__animalVerseTestHooks={bengaliDialogueAudit,sceneReadiness,resolveSceneLocks,viralStoryReadiness,breakdownTimelineAudit};function sceneImageCommand(s){
+if(location.hostname==='127.0.0.1'||location.hostname==='localhost')window.__animalVerseTestHooks={bengaliDialogueAudit,sceneReadiness,resolveSceneLocks,viralStoryReadiness,breakdownTimelineAudit,parseBreakdown};function sceneImageCommand(s){
 const e=ep(),r=resolveSceneLocks(s);
 const chars=r.characters.map(x=>[x.id+' | '+x.name+' | '+x.species,'IDENTITY: '+x.appearance,'PERMANENT OUTFIT: '+x.outfit].join('\n')).join('\n\n');
 const places=r.locations.map(x=>x.id+' | '+x.name+' | '+x.description).join('\n');
