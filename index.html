@@ -347,6 +347,18 @@ body{background:radial-gradient(ellipse at 50% -20%,#252525 0,transparent 55%),v
 /* Unified ChatGPT-style copy icon across all prompt and command copy actions */
 .copy-icon-btn{display:inline-flex!important;align-items:center;justify-content:center;gap:0;width:40px;min-width:40px;height:38px;min-height:38px;padding:0!important;border-radius:9px;flex:0 0 40px!important;color:#eee}.copy-icon-btn .ui-icon{width:17px;height:17px;margin:0!important;vertical-align:middle;stroke-width:1.8}.copy-icon-btn:hover{border-color:#8a8069;background:#292821}.prompt-count-row{display:inline-flex;align-items:center;gap:8px}.prompt-count-copy{width:30px;min-width:30px;height:30px;min-height:30px;flex-basis:30px!important}.prompt-count-copy[hidden]{display:none!important}
 .two.production-visible{grid-template-columns:repeat(3,minmax(0,1fr))}@media(max-width:650px){.two.production-visible{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Scene IMAGE / VIDEO prompt controls — align with Full Story / Scene Breakdown field styling only */
+.scene-editor .prompt-mode-tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 14px}
+.scene-editor .prompt-mode-tabs .btn{width:100%;min-height:0;padding:10px 12px;border:1px solid #343434;border-radius:10px;background:#1b1b1b;color:#e6e3db;font:800 11px Inter,system-ui;letter-spacing:.08em;box-shadow:none;transform:none;text-align:left;justify-content:flex-start}
+.scene-editor .prompt-mode-tabs .btn.active{background:linear-gradient(135deg,#191919,#111);border-color:#555;color:#f1f1f2;box-shadow:inset 0 1px #ffffff0b}
+.scene-editor .prompt-mode-tabs .btn:hover{background:#202020;border-color:#666;transform:none}
+.scene-editor .prompt-mode-panel .paste-card-head{padding:10px;border:1px solid #343434;border-bottom:0;border-radius:10px 10px 0 0;background:#1b1b1b;margin:0}
+.scene-editor .prompt-mode-panel .paste-card-title{font-size:11px;font-weight:800;letter-spacing:.08em;color:#e6e3db}
+.scene-editor .prompt-mode-panel .pastebox-connected{margin:0;border-radius:0 0 10px 10px;border-color:#343434;background:#0c0c0c;padding:8px}
+.scene-editor .prompt-mode-panel .pastebox-connected summary{min-height:28px;padding:0 2px}
+.scene-editor .prompt-mode-panel .pastebox-connected textarea{margin-top:8px;background:#090909;border-color:#383838;border-radius:9px}
+@media(max-width:650px){.scene-editor .prompt-mode-tabs{gap:8px}.scene-editor .prompt-mode-tabs .btn{padding:9px 8px;font-size:10px}.scene-editor .prompt-mode-panel .paste-card-head{padding:9px}}
 </style></head><body class="mode-unselected"><main class="wrap">
 <header class="top"><div class="brand"><h1>ANIMALVERSE STUDIO</h1><p>CINEMATIC ANIMAL STORIES</p></div><div class="head-actions"><span class="lock-status-chip master-log-trigger" id="masterLogTrigger" role="button" tabindex="0" aria-label="Open saved Master Log" title="View everything saved in Master Log"><span class="lock-status-dot">●</span><span class="lock-status-text">MASTER LOCKED</span></span></div></header>
 <section class="panel main-panel">
