@@ -691,7 +691,8 @@ jobs:
             mobile.on('pageerror',e=>mobileErrors.push(e.message));
             await mobile.goto('http://127.0.0.1:4173/index.html');
             await mobile.locator('#episodeSelect').selectOption('mode:episode');
-            await mobile.waitForFunction(()=>!document.body.classList.contains('mode-unselected'));
+            await mobile.waitForFunction(()=>JSON.parse(localStorage.getItem('animalverseStudio_premium_v2')||'{}').activeMode==='episode');
+            if(await mobile.locator('body').evaluate(e=>e.classList.contains('mode-unselected'))) throw new Error('Mobile Episode mode did not unlock after selection');
             const mobileEpisode=await mobile.evaluate(()=>{
               const wrap=document.querySelector('.wrap');
               return {viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,bodyWidth:document.body.scrollWidth,
