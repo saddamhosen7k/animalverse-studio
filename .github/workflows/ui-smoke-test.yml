@@ -614,7 +614,7 @@ jobs:
             if(errors.length) throw new Error('Browser JS errors: '+errors.join(' | '));
             console.log('PASS: startup, clipboard paste, local save, build scenes, tabs, new episode, backup download, restore control, master log, clear all');
             // Remaining deep integrity checks: duplicate profile IDs, master references, mode isolation and refresh.
-            const beforeDuplicateRestore=await page.evaluate(()=>localStorage.getItem('animalverseStudio_premium_v2'));
+            const beforeDuplicateRestore=await page.evaluate(stableRestoreSnapshot);
             const duplicateBackup={
               episodes:[{id:'dup-fixture',number:1,title:'Duplicate Fixture',characters:[
                 {id:'CUSTOM-CHAR-DUP',name:'Duplicate One'},{id:'CUSTOM-CHAR-DUP',name:'Duplicate Two'}
@@ -626,7 +626,7 @@ jobs:
               buffer:Buffer.from(JSON.stringify(duplicateBackup))
             });
             await page.waitForFunction(()=>document.querySelector('#toast')?.innerText.includes('duplicate Character ID'));
-            const afterDuplicateRestore=await page.evaluate(()=>localStorage.getItem('animalverseStudio_premium_v2'));
+            const afterDuplicateRestore=await page.evaluate(stableRestoreSnapshot);
             if(afterDuplicateRestore!==beforeDuplicateRestore) throw new Error('Duplicate Character ID backup changed the existing workspace');
             console.log('PASS: CHARACTER ID DUPLICATE VALIDATION — duplicate Character IDs rejected without mutating saved data');
 
