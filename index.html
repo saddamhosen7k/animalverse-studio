@@ -353,12 +353,14 @@ body{background:radial-gradient(ellipse at 50% -20%,#252525 0,transparent 55%),v
 .scene-editor .prompt-mode-tabs .btn{width:100%;min-height:0;padding:10px 12px;border:1px solid #343434;border-radius:10px;background:#1b1b1b;color:#e6e3db;font:800 11px Inter,system-ui;letter-spacing:.08em;box-shadow:none;transform:none;text-align:left;justify-content:flex-start}
 .scene-editor .prompt-mode-tabs .btn.active{background:linear-gradient(135deg,#191919,#111);border-color:#555;color:#f1f1f2;box-shadow:inset 0 1px #ffffff0b}
 .scene-editor .prompt-mode-tabs .btn:hover{background:#202020;border-color:#666;transform:none}
-.scene-editor .prompt-mode-panel .paste-card-head{padding:10px;border:1px solid #343434;border-bottom:0;border-radius:10px 10px 0 0;background:#1b1b1b;margin:0}
+/* Match IMAGE PROMPT / VIDEO PROMPT cards to the STORY fields:
+   plain heading above one consistent dark box; no separate grey header strip. */
+.scene-editor .prompt-mode-panel .paste-card-head{padding:0;margin:0 0 6px;border:0;border-radius:0;background:transparent}
 .scene-editor .prompt-mode-panel .paste-card-title{font-size:11px;font-weight:800;letter-spacing:.08em;color:#e6e3db}
-.scene-editor .prompt-mode-panel .pastebox-connected{margin:0;border-radius:0 0 10px 10px;border-color:#343434;background:#0c0c0c;padding:8px}
+.scene-editor .prompt-mode-panel .pastebox-connected{margin:0;border:1px solid #353535;border-radius:10px;background:#151515;padding:8px}
 .scene-editor .prompt-mode-panel .pastebox-connected summary{min-height:28px;padding:0 2px}
 .scene-editor .prompt-mode-panel .pastebox-connected textarea{margin-top:8px;background:#090909;border-color:#383838;border-radius:9px}
-@media(max-width:650px){.scene-editor .prompt-mode-tabs{gap:8px}.scene-editor .prompt-mode-tabs .btn{padding:9px 8px;font-size:10px}.scene-editor .prompt-mode-panel .paste-card-head{padding:9px}}
+@media(max-width:650px){.scene-editor .prompt-mode-tabs{gap:8px}.scene-editor .prompt-mode-tabs .btn{padding:9px 8px;font-size:10px}.scene-editor .prompt-mode-panel .paste-card-head{padding:0}}
 
 /* Keep image and video prompt cards permanently visible side-by-side; scoped to scene editor */
 #sceneEditor .scene-prompt-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start;margin:12px 0}
