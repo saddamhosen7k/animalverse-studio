@@ -2,7 +2,7 @@ name: AnimalVerse UI Smoke Test
 
 on:
   push:
-    branches: [main, master]
+    branches: [main, master, work/i2v-no-ui-2026-12-26]
   workflow_dispatch:
 
 jobs:
@@ -69,11 +69,11 @@ jobs:
             page.on('pageerror',e=>errors.push(e.message));
             await page.goto('http://127.0.0.1:4173/index.html');
             await page.waitForTimeout(500);
-            // Video commands remain text-to-video; reference-image management is isolated to the Master Log popup.
+            // I2V uses the approved per-scene still as a manually attached frame-0 input; the existing scene UI remains unchanged.
             const fileInputs=await page.locator('input[type="file"]').evaluateAll(nodes=>nodes.map(n=>({id:n.id,accept:n.accept})));
             if(fileInputs.some(x=>x.id!=='backupFile'||(x.accept&& !x.accept.includes('json')))) throw new Error('Unexpected image/reference upload control found in text-only workflow');
             if(await page.locator('#backupFile').count()!==1) throw new Error('JSON backup/restore input missing');
-            console.log('PASS: TEXT-TO-VIDEO WORKSPACE — no image upload in scene workflow; JSON backup input remains available');
+            console.log('PASS: I2V WORKSPACE — no new scene upload control; approved scene still is attached in the external video tool; JSON backup input remains available');
             if(!(await page.locator('body').evaluate(e=>e.classList.contains('mode-unselected')))) throw new Error('Workspace was visible before a mode was selected');
             if(await page.locator('#storyView').evaluate(e=>getComputedStyle(e).display!=='none')) throw new Error('Story options were not hidden before mode selection');
             await page.locator('#episodeSelect').selectOption('mode:episode');
@@ -130,7 +130,12 @@ jobs:
             if(!sceneCommandClip.includes('PROPS, OBJECTS AND STATE')||!sceneCommandClip.includes('EXPRESSIONS AND EMOTIONAL PERFORMANCE')) throw new Error('Scene command omitted parsed prop or expression fields');
             if(!sceneCommandClip.includes('may remain visible')||!sceneCommandClip.includes('not depict it as missing')) throw new Error('Prop-state semantics were changed incorrectly');
             if(sceneCommandClip.includes('ZARA addresses')||sceneCommandClip.includes('natural Bangladesh Bengali')) throw new Error('Unrelated family or language rule leaked into a generic story');
-            console.log('PASS: EPISODE COPY COMMAND — generated scene command includes parsed story breakdown fields');
+            for(const required of ['IMAGE-TO-VIDEO ONLY','MANDATORY STARTING IMAGE INPUT','frame 0','first video frame must visually match','animate that image, not replace it']) if(!sceneCommandClip.includes(required)) throw new Error('Episode scene command missing I2V start-image lock: '+required);
+            if(sceneCommandClip.includes('TEXT-TO-VIDEO ONLY')||sceneCommandClip.includes('Do not request an image before video generation')) throw new Error('Episode scene command still contains a Text-to-Video contradiction');
+            await page.evaluate(()=>document.querySelector('[id="copyImageCommand"]')?.click());
+            const episodeImageCommandClip=await page.evaluate(()=>navigator.clipboard.readText());
+            for(const required of ['OPENING-FRAME IMAGE prompt','OPENING FRAME — EXACT START STATE AT 0.0 SECONDS','frame 0','immediately before the first listed action begins']) if(!episodeImageCommandClip.includes(required)) throw new Error('Episode image command missing opening-frame lock: '+required);
+            console.log('PASS: EPISODE IMAGE-TO-VIDEO COMMANDS — image command defines frame 0; video command uses the attached still and forbids replacement/T2V');
 
             // Exercise actual permanent Character / Voice / Location lock resolution using the normal UI flow.
             const lockedBreakdown='SCENE 01 — Sheru greets the village\nCHARACTER IDS: CHAR-001\nVOICE IDS: VOICE-001\nLOCATION ID: LOC-001\nDURATION: exactly 15 seconds\nCHARACTER LOG: CHAR-001 SHERU BHAI; preserve approved permanent identity and outfit.\nACTION: SHERU BHAI walks along the village path and greets the camera.\nDIALOGUE: CHAR-001 | VOICE-001 | SHERU BHAI: সবাই কেমন আছো?\nCAMERA: Medium tracking shot, eye-level.\nCONTINUITY: Keep SHERU BHAI identity, permanent outfit and village geography unchanged.';
@@ -268,6 +273,8 @@ jobs:
             const viralSceneCommandClip=await page.evaluate(()=>navigator.clipboard.readText());
             if(!viralSceneCommandClip.includes('VIRAL SHORT')||!viralSceneCommandClip.includes('SCENE 01')||viralSceneCommandClip.includes('EPISODE HANDOFF')) throw new Error('Viral COPY COMMAND did not produce a standalone viral scene command');
             for(const required of ['CHAR-007 | ZAYAN','PERMANENT VOICE ID: VOICE-007','ZAYAN — স্থায়ী বাংলা সিনেমাটিক কণ্ঠ','ROYAL-BLUE-AND-WHITE PRINCE OUTFIT']) if(!viralSceneCommandClip.includes(required)) throw new Error('Viral COPY COMMAND did not resolve ZAYAN identity/voice lock: '+required);
+            for(const required of ['IMAGE-TO-VIDEO ONLY','MANDATORY STARTING IMAGE INPUT','frame 0','VIRAL SHORT MODE']) if(!viralSceneCommandClip.includes(required)) throw new Error('Viral scene command missing standalone I2V lock: '+required);
+            if(viralSceneCommandClip.includes('TEXT-TO-VIDEO ONLY')||viralSceneCommandClip.includes('EPISODE MODE:')) throw new Error('Viral scene command contains a T2V or Episode-mode contradiction');
             // Viral 45-second validation: exactly three 15-second scenes; reject one-scene shorts.
             const viral45Breakdown=[
               'SCENE 01 — Viral 45s opening','CHARACTER IDS: CHAR-001','VOICE IDS: VOICE-001','LOCATION ID: LOC-001',
@@ -575,6 +582,7 @@ jobs:
             const viralCheck=await page.evaluate(()=>JSON.parse(localStorage.getItem('animalverseStudio_premium_v2')||'{}'));
             if(viralCheck.episodes[0].story!=='EPISODE DATA ONLY'||viralCheck.viralShorts[0].story!=='VIRAL DATA ONLY'||viralCheck.viralShorts[0].seriesMemory!=='') throw new Error('Episode/Viral mode data isolation failed');
             await page.reload();
+            await page.waitForFunction(()=>{const d=JSON.parse(localStorage.getItem('animalverseStudio_premium_v2')||'{}');return d.activeMode==='viral'&&d.activeViralId===d.viralShorts?.find(x=>x.story==='VIRAL DATA ONLY')?.id&&document.querySelector('#storyInput')?.value==='VIRAL DATA ONLY'});
             await page.locator('#episodeSelect').selectOption('mode:viral');
             await page.waitForFunction(()=>document.querySelector('#storyInput')?.value==='VIRAL DATA ONLY');
             await page.locator('#episodeSelect').selectOption('mode:episode');
