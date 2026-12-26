@@ -298,7 +298,7 @@ jobs:
             if(!viralBreakdownCommandClip.includes('target 5,000 characters maximum')||!viralBreakdownCommandClip.includes('absolute hard ceiling 5,000')) throw new Error('Viral COPY BREAKDOWN missing the shared prompt-length rule');
             for(const required of ['CHARACTER IDS','VOICE IDS','LOCATION ID','DURATION','CHARACTER LOG','ACTION','PROPS','EXPRESSIONS','DIALOGUE','CAMERA','CONTINUITY','chronological']) if(!viralBreakdownCommandClip.includes(required)) throw new Error('Viral COPY BREAKDOWN missing required scene field/rule: '+required);
             if(!viralBreakdownCommandClip.includes('closing fence must be the final content')) throw new Error('Viral COPY BREAKDOWN missing final code-block output rule');
-            for(const required of ['CHAR-007 | ZAYAN','VOICE: VOICE-007','ROYAL SAPPHIRE BLUE BILLIONAIRE PRINCE','ZAYAN (CHAR-007 / VOICE-007, 12 years old)']) if(!viralBreakdownCommandClip.includes(required)) throw new Error('Viral COPY BREAKDOWN missing canonical ZAYAN profile: '+required);
+            for(const required of ['CHAR-007 | ZAYAN','VOICE: VOICE-007','ROYAL SAPPHIRE BLUE BILLIONAIRE PRINCE','12-year-old child male anthropomorphic white lion']) if(!viralBreakdownCommandClip.includes(required)) throw new Error('Viral COPY BREAKDOWN missing canonical ZAYAN profile: '+required);
             console.log('PASS: VIRAL COPY BREAKDOWN CONTENT — story fidelity, 30–45s timeline and all required scene fields verified');
                         const viralBreakdown=`SCENE 01 — Find the key
             CHARACTER IDS: CHAR-001, CHAR-007
