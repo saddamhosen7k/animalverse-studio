@@ -145,6 +145,9 @@ jobs:
             for(const forbidden of ['OPENING-FRAME IMAGE prompt','upload a reference image before creating this prompt','generate the image now']) if(episodeImageCommandClip.includes(forbidden)) throw new Error('Episode image prompt contains an obsolete or contradictory generation/reference instruction: '+forbidden);
             console.log('PASS: EPISODE VIDEO COMMAND — standalone written-scene prompt, Bengali-first dialogue, essential on-screen text only, no image/reference requirement');
 
+            await page.locator('#storyTab').click();
+            await page.waitForFunction(()=>document.querySelector('#storyView')?.classList.contains('active'));
+            await page.locator('#storyView details.workbox').first().evaluate(e=>{e.open=true});
             // Exercise actual permanent Character / Voice / Location lock resolution using the normal UI flow.
             const lockedStory='STORY TITLE: Sheru Greets the Village\nCAST: SHERU BHAI (CHAR-001 / VOICE-001).\nLOCATION: LOC-001 — Sunvale Valley main village.\nPROPS: NONE.\nCOMPLETE STORY: SHERU BHAI walks along the village path and greets the camera. He says সবাই কেমন আছো?\nEXACT DIALOGUE: CHAR-001 | VOICE-001 | SHERU BHAI: সবাই কেমন আছো?\n';
             await page.locator('#clearStory').evaluate(el=>el.click());
@@ -153,8 +156,6 @@ jobs:
             await page.waitForFunction(t=>document.querySelector('#storyInput').value===t,lockedStory);
             await page.locator('#approveStory').click();
             const lockedBreakdown='SCENE 01 — Sheru greets the village\nCHARACTER IDS: CHAR-001\nVOICE IDS: VOICE-001\nLOCATION ID: LOC-001\nDURATION: exactly 15 seconds\nSOURCE STORY BEATS: SHERU BHAI walks along the village path and greets the camera.\nCHARACTER LOG: CHAR-001 SHERU BHAI; preserve approved permanent identity and outfit.\nSTART STATE: SHERU BHAI stands on the village path; the silver key remains on the oak desk.\nACTION: SHERU BHAI walks along the village path and greets the camera.\nPROPS: NONE.\nEXPRESSIONS: Warm, confident greeting.\nDIALOGUE: CHAR-001 | VOICE-001 | SHERU BHAI: সবাই কেমন আছো?\nCAMERA: Medium tracking shot, eye-level.\nCONTINUITY: Keep SHERU BHAI identity, permanent outfit and village geography unchanged.';
-            await page.locator('#storyTab').click();
-            await page.waitForFunction(()=>document.querySelector('#storyView')?.classList.contains('active'));
             await page.locator('#breakdownBox').evaluate(e=>{e.open=false});
             await page.locator('#breakdownBox summary').click();
             await page.locator('#storyView details.workbox').first().evaluate(e=>{e.open=true});
