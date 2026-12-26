@@ -810,7 +810,8 @@ jobs:
             await qa.locator('#pasteBreakdown').evaluate(el=>el.click());
             await qa.waitForFunction(t=>document.querySelector('#breakdownInput').value===t,edgeBreakdown);
             await qa.locator('#buildScenes').click();
-            if(!(await qa.locator('#toast').innerText()).includes('without a valid 15-second DURATION line')) throw new Error('BUILD SCENES did not reject non-15-second durations');
+            const invalidDurationMessage=await qa.locator('#toast').innerText();
+            if(!invalidDurationMessage.includes('BUILD BLOCKED')||!invalidDurationMessage.includes('expected EXACTLY 15 SECONDS')) throw new Error('BUILD SCENES did not reject non-15-second durations: '+invalidDurationMessage);
             if(await qa.locator('#sceneList .scene-item').count()!==0) throw new Error('Invalid-duration breakdown unexpectedly created scenes');
             const validEdgeBreakdown=edgeBreakdown.replace('DURATION: 99 seconds','DURATION: exactly 15 seconds').replace('DURATION: 1 second','DURATION: exactly 15 seconds');
             await qa.evaluate(t=>navigator.clipboard.writeText(t),validEdgeBreakdown);
