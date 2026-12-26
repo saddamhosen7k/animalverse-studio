@@ -508,7 +508,7 @@ jobs:
             });
 
             // Remaining controls: previous/next scene, prompt limit/counter, and clear buttons.
-            const twoScenes='SCENE 01 — First scene\nDURATION: EXACTLY 15 SECONDS\nACTION: Rabbit enters the library.\nDIALOGUE: NONE\nSCENE 02 — Second scene\nDURATION: EXACTLY 15 SECONDS\nACTION: Rabbit picks up the silver key.\nDIALOGUE: NONE';
+            const twoScenes='SCENE 01 — First scene\nCHARACTER IDS: CHAR-008\nVOICE IDS: NONE\nLOCATION ID: LOC-001\nDURATION: EXACTLY 15 SECONDS\nCHARACTER LOG: CHAR-008 MIRA — approved permanent rabbit identity.\nACTION: MIRA enters the library.\nPROPS: NONE.\nEXPRESSIONS: Curious.\nDIALOGUE: NONE\nCAMERA: Wide shot.\nCONTINUITY: MIRA ends beside the oak desk.\nSCENE 02 — Second scene\nCHARACTER IDS: CHAR-008\nVOICE IDS: NONE\nLOCATION ID: LOC-001\nDURATION: EXACTLY 15 SECONDS\nCHARACTER LOG: CHAR-008 MIRA — same approved identity and outfit.\nACTION: MIRA picks up the silver key from the desk.\nPROPS: One silver key and the same oak desk.\nEXPRESSIONS: Focused and gentle.\nDIALOGUE: NONE\nCAMERA: Medium shot.\nCONTINUITY: MIRA ends holding the same silver key beside the desk.';
             await page.evaluate(t=>navigator.clipboard.writeText(t),twoScenes);
             await page.locator('#pasteBreakdown').click();
             await page.waitForFunction(()=>document.querySelector('#breakdownInput').value.includes('SCENE 02'));
