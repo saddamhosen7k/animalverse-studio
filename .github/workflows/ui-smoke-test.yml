@@ -725,6 +725,7 @@ jobs:
               'VOICE IDS: VOICE-001',
               'LOCATION ID: LOC-001',
               'DURATION: 99 seconds',
+              'CHARACTER LOG: CHAR-001 SHERU BHAI — approved permanent identity and outfit.',
               'ACTION: SHERU BHAI walks along the approved village path and greets the camera.',
               'PROPS: A silver key remains visible on the oak desk and is not missing.',
               'EXPRESSIONS: SHERU BHAI looks calm and confident.',
@@ -733,10 +734,14 @@ jobs:
               'CONTINUITY: Keep the same identity, outfit, key state and screen direction.',
               'SCENE 02 — Minimum Duration Edge Test',
               'CHARACTER IDS: CHAR-001',
+              'VOICE IDS: NONE',
               'LOCATION ID: LOC-001',
               'DURATION: 1 second',
+              'CHARACTER LOG: CHAR-001 SHERU BHAI — same approved permanent identity and outfit.',
               'ACTION: SHERU BHAI pauses beside the same village path.',
-              'DIALOGUE: No dialogue.',
+              'PROPS: NONE.',
+              'EXPRESSIONS: Calm pause.',
+              'DIALOGUE: NONE',
               'CAMERA: Static medium shot.',
               'CONTINUITY: Continue from Scene 01 without changing the location.'
             ].join('\n');
