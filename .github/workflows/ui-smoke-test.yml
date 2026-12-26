@@ -136,7 +136,8 @@ jobs:
             for(const forbidden of ['IMAGE-TO-VIDEO ONLY','MANDATORY STARTING IMAGE INPUT','first video frame must visually match','animate that image, not replace it']) if(sceneCommandClip.includes(forbidden)) throw new Error('Episode video command contains obsolete image-reference requirement: '+forbidden);
             await page.evaluate(()=>document.querySelector('[id="copyImageCommand"]')?.click());
             const episodeImageCommandClip=await page.evaluate(()=>navigator.clipboard.readText());
-            for(const required of ['OPENING-FRAME IMAGE prompt','OPENING FRAME — EXACT START STATE AT 0.0 SECONDS','frame 0','immediately before the first listed action begins']) if(!episodeImageCommandClip.includes(required)) throw new Error('Episode image command missing opening-frame lock: '+required);
+            for(const required of ['ONE SCENE IMAGE PROMPT COMMAND','Create one ultra-detailed, production-ready English STILL IMAGE prompt for Google Flow','OPENING FRAME — EXACT START STATE AT 0.0 SECONDS','There is no character limit for this image prompt','do not generate an image, request an uploaded image, require a reference image']) if(!episodeImageCommandClip.includes(required)) throw new Error('Episode standalone image prompt missing required text-only / unlimited-detail rule: '+required);
+            for(const forbidden of ['OPENING-FRAME IMAGE prompt','upload a reference image before creating this prompt','generate the image now']) if(episodeImageCommandClip.includes(forbidden)) throw new Error('Episode image prompt contains an obsolete or contradictory generation/reference instruction: '+forbidden);
             console.log('PASS: EPISODE VIDEO COMMAND — standalone written-scene prompt, Bengali-first dialogue, essential on-screen text only, no image/reference requirement');
 
             // Exercise actual permanent Character / Voice / Location lock resolution using the normal UI flow.
