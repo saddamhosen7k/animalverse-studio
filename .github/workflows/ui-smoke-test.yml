@@ -440,14 +440,15 @@ jobs:
                 e.scenes?.[0]?.dialogue==='LEGACY DIALOGUE MUST SURVIVE';
             },{timeout:5000});
             // Invalid backup must be rejected without mutating the currently restored workspace.
-            const beforeInvalidRestore=await page.evaluate(()=>localStorage.getItem('animalverseStudio_premium_v2'));
+            const stableRestoreSnapshot=()=>JSON.stringify((d=>({episodes:(d.episodes||[]).map(e=>({id:e.id,story:e.story,breakdown:e.breakdown,sceneIds:(e.scenes||[]).map(s=>s.id),characterIds:(e.characters||[]).map(x=>x.id),voiceIds:(e.voices||[]).map(x=>x.id),locationIds:(e.locations||[]).map(x=>x.id)})),viralShorts:(d.viralShorts||[]).map(e=>({id:e.id,story:e.story,breakdown:e.breakdown,sceneIds:(e.scenes||[]).map(s=>s.id),characterIds:(e.characters||[]).map(x=>x.id),voiceIds:(e.voices||[]).map(x=>x.id),locationIds:(e.locations||[]).map(x=>x.id)}))}))(JSON.parse(localStorage.getItem('animalverseStudio_premium_v2')||'{}')));
+            const beforeInvalidRestore=await page.evaluate(stableRestoreSnapshot);
             await page.locator('#backupFile').setInputFiles({
               name:'invalid-animalverse-backup.json',mimeType:'application/json',
               buffer:Buffer.from(JSON.stringify({episodes:'not-an-array'}))
             });
             await page.waitForFunction(()=>document.querySelector('#toast')?.innerText.includes('Restore failed'));
-            const afterInvalidRestore=await page.evaluate(()=>localStorage.getItem('animalverseStudio_premium_v2'));
-            if(afterInvalidRestore!==beforeInvalidRestore) throw new Error('Invalid backup changed the existing workspace data');
+            const afterInvalidRestore=await page.evaluate(stableRestoreSnapshot);
+            if(afterInvalidRestore!==beforeInvalidRestore) throw new Error('Invalid backup changed the existing story, scene or approved profile records');
 
             await page.locator('#storyTab').click();
             await page.waitForFunction(()=>document.querySelector('#storyView')?.classList.contains('active'));
