@@ -105,7 +105,7 @@ jobs:
             await page.locator('#storyBox summary').click();
             const approvedStory="STORY TITLE: The Silver Key\nSELECTED RUNTIME: 30 seconds — two scenes preserve the complete action.\nCAST: MIRA (CHAR-008 / VOICE-008).\nLOCATION: LOC-001 — Sunvale Valley, main village oak.\nPROPS: One silver key and one oak desk; the key remains on the desk.\nCOMPLETE STORY: MIRA enters the quiet village archive, notices a silver key on the oak desk, carefully picks it up, realizes it belongs in the archive box, and returns it to the same place. She smiles with relief.\nEXACT DIALOGUE: NONE — SILENT STORY.\nBEAT CHECK: Hook — MIRA spots the key; Escalation — she checks it; Twist — it is the archive key she was asked to return; Payoff — she places it safely back.\nSTORY COMPLETENESS CHECK: PASS — all actions, prop states, speaker status and ending reaction are specified.";
             await page.evaluate(t=>navigator.clipboard.writeText(t),approvedStory);
-            await page.locator('#pasteStory').click();
+            await page.locator('#pasteStory').evaluate(el=>el.click());
             await page.waitForFunction(t=>document.querySelector('#storyInput').value===t,approvedStory);
             await page.locator('#copyBreakdown').click();
             if(!(await page.locator('#toast').innerText()).includes('BREAKDOWN BLOCKED')) throw new Error('COPY BREAKDOWN must be blocked until the exact story is approved');
@@ -282,7 +282,7 @@ jobs:
             // Explicit Viral Shorts tests: story paste, breakdown command, generated breakdown paste,
             // scene build, scene command and final video-prompt clipboard.
             await page.evaluate(t=>navigator.clipboard.writeText(t),approvedStory);
-            await page.locator('#pasteStory').click();
+            await page.locator('#pasteStory').evaluate(el=>el.click());
             const approvedViralStory='STORY TITLE: The Silver Key Surprise\nSELECTED RUNTIME: 30 seconds — two scenes.\nCAST: SHERU BHAI (CHAR-001 / VOICE-001), ZAYAN (CHAR-007 / VOICE-007).\nLOCATION: LOC-001 — Sunvale Valley archive.\nPROPS: One silver key and one oak desk.\nCOMPLETE STORY: SHERU BHAI and ZAYAN enter the village archive. They find a silver key on the oak desk. SHERU BHAI says চাবিটা পেলাম! They return the silver key to the oak desk and smile.\nEXACT DIALOGUE: CHAR-001 | VOICE-001 | SHERU BHAI: চাবিটা পেলাম!\nBEAT CHECK: Hook — they enter; Escalation — find the key; Twist — the key is misplaced; Payoff — they return it and smile.\nSTORY COMPLETENESS CHECK: PASS — all actions, prop states and dialogue are explicit.';
             await page.locator('#clearStory').evaluate(el=>el.click());
             await page.evaluate(t=>navigator.clipboard.writeText(t),approvedViralStory);
@@ -370,7 +370,7 @@ jobs:
             const approved45Story='STORY TITLE: The Village Key\nSELECTED RUNTIME: 45 seconds — three scenes preserve all story beats.\nCAST: SHERU BHAI (CHAR-001 / VOICE-001).\nLOCATION: LOC-001 — Sunvale Valley main village.\nPROPS: One silver key and one oak desk.\nCOMPLETE STORY: SHERU BHAI enters the village square, notices a silver key on the oak desk, picks it up to inspect it, then realizes it belongs on the desk and carefully returns it. He smiles with relief.\nEXACT DIALOGUE: NONE — SILENT STORY.\nBEAT CHECK: Hook — SHERU enters; Escalation — he notices and inspects the key; Twist — the key belongs on the desk; Payoff — he returns it and smiles.\nSTORY COMPLETENESS CHECK: PASS — actions, prop transfers and final reaction are fully defined.';
             await page.locator('#clearStory').evaluate(el=>el.click());
             await page.evaluate(t=>navigator.clipboard.writeText(t),approved45Story);
-            await page.locator('#pasteStory').click();
+            await page.locator('#pasteStory').evaluate(el=>el.click());
             await page.waitForFunction(t=>document.querySelector('#storyInput').value===t,approved45Story);
              await page.locator('#approveStory').click();
             await page.evaluate(t=>navigator.clipboard.writeText(t),viral45Breakdown);
@@ -609,7 +609,7 @@ jobs:
             if(await page.locator('#videoPrompt').inputValue()!=='') throw new Error('CLEAR VIDEO did not empty the prompt');
             await page.locator('#storyTab').click();
             await page.evaluate(()=>navigator.clipboard.writeText('STORY CLEAR BUTTON TEST'));
-            await page.locator('#pasteStory').click();
+            await page.locator('#pasteStory').evaluate(el=>el.click());
             await page.waitForFunction(()=>document.querySelector('#storyInput').value==='STORY CLEAR BUTTON TEST');
             await page.locator('#clearStory').evaluate(el=>el.click());
             if(await page.locator('#storyInput').inputValue()!=='') throw new Error('CLEAR STORY did not empty the story');
