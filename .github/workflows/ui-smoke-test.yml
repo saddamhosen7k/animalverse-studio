@@ -249,6 +249,7 @@ jobs:
               const validTime=h.breakdownTimelineAudit(validTimeline,[{},{}]);
               const invalidTime=h.breakdownTimelineAudit(validTimeline.replace('00:15–00:30','00:16–00:30'),[{},{}]);
               const parsedGuest=h.parseBreakdown('SCENE 01 — Guest\nSTART STATE: Guest Rabbit stands beside the oak desk; the silver key rests on it.\nCHARACTER IDS: GUEST-CHAR-S01-001\nVOICE IDS: GUEST-VOICE-S01-001\nLOCATION ID: LOC-001\nDURATION: EXACTLY 15 SECONDS\nACTION: Guest enters.');
+              // Regression: the next scene's frame-0 state must match the previous scene's exact ending state.
               const continuityGood=h.continuitySequenceAudit([{continuity:'MIRA ends beside the oak desk; the silver key remains on the desk.'},{startState:'MIRA ends beside the oak desk; the silver key remains on the desk.'}]);
               const continuityBad=h.continuitySequenceAudit([{continuity:'MIRA ends beside the oak desk; the silver key remains on the desk.'},{startState:'MIRA starts at the village gate; no key is visible.'}]);
               return {validStory,incompleteStory,validGuest,wrongScope,unknownCore,noContinuity,validTime,invalidTime,parsedGuest:parsedGuest[0],continuityGood,continuityBad};
