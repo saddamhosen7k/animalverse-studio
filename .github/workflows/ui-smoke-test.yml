@@ -226,7 +226,7 @@ jobs:
               const chars=e.characters||[],voices=e.voices||[];
               const piku=chars.find(c=>c.id==='CHAR-009'),sheru=chars.find(c=>c.id==='CHAR-001');
               const zubi=chars.find(c=>c.id==='CHAR-003');
-              const invalid=window.bengaliDialogueAudit({dialogue:'CHAR-009 | VOICE-009 | PIKU: বাবা, আমি তো কিছুই করিনি!'}, {characters:[piku,sheru],voices});
+              const invalid=window.__animalVerseTestHooks.bengaliDialogueAudit({dialogue:'CHAR-009 | VOICE-009 | PIKU: বাবা, আমি তো কিছুই করিনি!'}, {characters:[piku,sheru],voices});
               const valid=window.bengaliDialogueAudit({dialogue:'CHAR-009 | VOICE-009 | PIKU: শেরু ভাই, আমি তো কিছুই করিনি!'}, {characters:[piku,sheru],voices});
               const familyValid=window.bengaliDialogueAudit({dialogue:'CHAR-003 | VOICE-003 | ZUBI: বাবা, আমি এসেছি!'}, {characters:[zubi,sheru],voices});
               return {invalid:invalid.blocking,valid:valid.blocking,familyValid:familyValid.blocking};
