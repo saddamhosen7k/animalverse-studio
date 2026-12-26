@@ -613,7 +613,10 @@ jobs:
             await page.waitForFunction(()=>document.querySelector('#storyInput').value==='STORY CLEAR BUTTON TEST');
             await page.locator('#clearStory').evaluate(el=>el.click());
             if(await page.locator('#storyInput').inputValue()!=='') throw new Error('CLEAR STORY did not empty the story');
-            await page.locator('#clearBreakdown').click();
+            await page.evaluate(()=>navigator.clipboard.writeText('BREAKDOWN CLEAR BUTTON TEST'));
+            await page.locator('#pasteBreakdown').evaluate(el=>el.click());
+            await page.waitForFunction(()=>document.querySelector('#breakdownInput').value==='BREAKDOWN CLEAR BUTTON TEST');
+            await page.locator('#clearBreakdown').evaluate(el=>el.click());
             if(await page.locator('#breakdownInput').inputValue()!=='') throw new Error('CLEAR BREAKDOWN did not empty the breakdown');
 
             await page.evaluate(()=>window.confirm=()=>true);
