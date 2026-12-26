@@ -721,7 +721,8 @@ jobs:
             await mobile.close();
 
             // Additional critical edge cases: multi-scene parsing, permanent 15-second duration lock, exact prompt payload, prompt-size guard and invalid-backup safety.
-            const qa=await context.newPage();
+            const qaContext=await browser.newContext({permissions:['clipboard-read','clipboard-write']});
+            const qa=await qaContext.newPage();
             qa.on('pageerror',e=>errors.push('QA: '+e.message));
             await qa.goto('http://127.0.0.1:4173/index.html');
             await qa.locator('#episodeSelect').selectOption('mode:episode');
@@ -856,7 +857,7 @@ jobs:
             await qa.waitForFunction(()=>document.querySelector('#toast')?.innerText.includes('invalid workspace structure'));
             await qa.waitForTimeout(400);
             const afterInvalidBackup=await qa.evaluate(stableWorkspace);
-            if(beforeInvalidBackup!==afterInvalidBackup) throw new Error('Malformed backup modified story, scene or mode data. BEFORE='+beforeInvalidBackup+' AFTER='+afterInvalidBackup);
+            if(beforeInvalidBackup!==afterInvalidBackup) throw new Error('Malformed backup modified story, scene or mode data');
             if(errors.length) throw new Error('Browser JavaScript errors during critical edge tests: '+errors.join(' | '));
             console.log('PASS: INVALID BACKUP SAFETY — malformed JSON workspace rejected without changing saved data');
             await qa.close();
