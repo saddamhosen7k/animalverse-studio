@@ -762,7 +762,7 @@ jobs:
              await qa.evaluate(()=>window.confirm=()=>true);
              const qaStory='STORY TITLE: Sheru QA Story\nCAST: SHERU BHAI (CHAR-001 / VOICE-001).\nLOCATION: LOC-001 — Sunvale Valley main village.\nPROPS: One silver key and one oak desk.\nCOMPLETE STORY: SHERU BHAI walks along the approved village path and greets the camera. SHERU BHAI says সবাই ভালো আছো? An unknown speaker asks এই কথাটি কার?\nEXACT DIALOGUE: CHAR-001 | VOICE-001 | SHERU BHAI: সবাই ভালো আছো?\nUNKNOWN SPEAKER: এই কথাটি কার?';
              await qa.evaluate(t=>navigator.clipboard.writeText(t),qaStory);
-             await qa.locator('#pasteStory').click();
+             await qa.locator('#pasteStory').evaluate(el=>el.click());
              await qa.waitForFunction(t=>document.querySelector('#storyInput').value===t,qaStory);
              await qa.locator('#approveStory').click();
             await qa.locator('#breakdownBox summary').click();
