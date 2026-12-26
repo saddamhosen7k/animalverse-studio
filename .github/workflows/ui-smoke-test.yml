@@ -234,6 +234,7 @@ jobs:
             if(!viralStarter.includes('STANDALONE VIRAL SHORT')||!viralStarter.includes('30–45 SECONDS')||viralStarter.includes('GENERATE EPISODE HANDOFF')) throw new Error('Viral Shorts starter is not isolated from Episode continuity');
             if(!viralStarter.includes('SHORT ID: S01')||!viralStarter.includes('GUEST-CHAR-S01-###')||!viralStarter.includes('GUEST-VOICE-S01-###')) throw new Error('Viral COPY STARTER missing short-scoped guest IDs');
             for(const required of ['FIRST RESPONSE','TREND CHECK','STORY SHAPE','RUNTIME:','PERMANENT CHARACTER LIBRARY','PERMANENT VOICE LIBRARY','APPROVED LOCATION LIBRARY','MASTER LOCKS','AUDIO:','VISUAL OUTPUT:','WORKFLOW:','OUTPUT RULE:']) if(!viralStarter.includes(required)) throw new Error('Viral COPY STARTER missing required instruction: '+required);
+            for(const required of ['STORY TITLE','AUTO SAVE ACTIVE','LOCAL SAVE','SELECTED RUNTIME','CAST','LOCATION','PROPS','COMPLETE STORY','EXACT DIALOGUE','BEAT CHECK','STORY COMPLETENESS CHECK']) if(!viralStarter.includes(required)) throw new Error('Viral COPY STARTER missing approval-compatible story heading: '+required);
             if(viralStarter.includes('SERIES MEMORY:')||viralStarter.includes('SERIES BIBLE:')||viralStarter.includes('EPISODE HANDOFF:')) throw new Error('Viral COPY STARTER leaked actual episode continuity data');
             console.log('PASS: VIRAL COPY STARTER CONTENT — hook, runtime, libraries, audio, visual and standalone workflow verified');
             const relationshipAudit=await page.evaluate(()=>{
