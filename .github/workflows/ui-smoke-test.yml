@@ -69,6 +69,7 @@ jobs:
             const page=await context.newPage();
             const errors=[];
             page.on('pageerror',e=>errors.push(e.message));
+            page.on('dialog',dialog=>dialog.accept());
             await page.goto('http://127.0.0.1:4173/index.html');
             await page.waitForTimeout(500);
             // I2V uses the approved per-scene still as a manually attached frame-0 input; the existing scene UI remains unchanged.
@@ -104,11 +105,15 @@ jobs:
             await page.locator('#storyBox summary').click();
             const approvedStory="STORY TITLE: The Silver Key\nSELECTED RUNTIME: 30 seconds — two scenes preserve the complete action.\nCAST: MIRA (CHAR-008 / VOICE-008).\nLOCATION: LOC-001 — Sunvale Valley, main village oak.\nPROPS: One silver key and one oak desk; the key remains on the desk.\nCOMPLETE STORY: MIRA enters the quiet village archive, notices a silver key on the oak desk, carefully picks it up, realizes it belongs in the archive box, and returns it to the same place. She smiles with relief.\nEXACT DIALOGUE: NONE — SILENT STORY.\nBEAT CHECK: Hook — MIRA spots the key; Escalation — she checks it; Twist — it is the archive key she was asked to return; Payoff — she places it safely back.\nSTORY COMPLETENESS CHECK: PASS — all actions, prop states, speaker status and ending reaction are specified.";
             await page.evaluate(t=>navigator.clipboard.writeText(t),approvedStory);
-            await page.locator('#pasteStory').click();
+            await page.locator('#pasteStory').evaluate(el=>el.click());
             await page.waitForFunction(t=>document.querySelector('#storyInput').value===t,approvedStory);
+            await page.locator('#copyBreakdown').click();
+            if(!(await page.locator('#toast').innerText()).includes('BREAKDOWN BLOCKED')) throw new Error('COPY BREAKDOWN must be blocked until the exact story is approved');
+            await page.locator('#approveStory').click();
+            if(!(await page.locator('#approveStory').innerText()).includes('STORY APPROVED')) throw new Error('Episode story approval did not persist');
 
             await page.locator('#breakdownBox summary').click();
-            await page.evaluate(()=>navigator.clipboard.writeText('SCENE 01 — Opening\nCHARACTER IDS: CHAR-008\nVOICE IDS: NONE\nLOCATION ID: LOC-001\nDURATION: EXACTLY 15 SECONDS\nCHARACTER LOG: CHAR-008 MIRA — approved permanent rabbit identity.\nSTART STATE: MIRA stands at the archive entrance; the silver key rests on the oak desk.\nACTION: MIRA enters a quiet library.\nPROPS: The silver key is not yet shown as missing.\nThe key remains on the oak desk.\nEXPRESSIONS: MIRA looks curious, not frightened.\nDIALOGUE: No dialogue.\nCAMERA: Wide shot.\nCONTINUITY: MIRA ends beside the oak desk; the silver key remains on the desk in its original position.'));
+            await page.evaluate(()=>navigator.clipboard.writeText('SCENE 01 — Opening\nCHARACTER IDS: CHAR-008\nVOICE IDS: NONE\nLOCATION ID: LOC-001\nDURATION: EXACTLY 15 SECONDS\nSOURCE STORY BEATS: MIRA enters the quiet village archive, notices a silver key on the oak desk\nCHARACTER LOG: CHAR-008 MIRA — approved permanent rabbit identity.\nSTART STATE: MIRA stands at the archive entrance; the silver key rests on the oak desk.\nACTION: MIRA enters a quiet library.\nPROPS: The silver key is not yet shown as missing.\nThe key remains on the oak desk.\nEXPRESSIONS: MIRA looks curious, not frightened.\nDIALOGUE: No dialogue.\nCAMERA: Wide shot.\nCONTINUITY: MIRA ends beside the oak desk; the silver key remains on the desk in its original position.'));
             await page.locator('#pasteBreakdown').click();
             await page.waitForFunction(()=>document.querySelector('#breakdownInput').value.includes('SCENE 01'));
 
@@ -140,10 +145,17 @@ jobs:
             for(const forbidden of ['OPENING-FRAME IMAGE prompt','upload a reference image before creating this prompt','generate the image now']) if(episodeImageCommandClip.includes(forbidden)) throw new Error('Episode image prompt contains an obsolete or contradictory generation/reference instruction: '+forbidden);
             console.log('PASS: EPISODE VIDEO COMMAND — standalone written-scene prompt, Bengali-first dialogue, essential on-screen text only, no image/reference requirement');
 
-            // Exercise actual permanent Character / Voice / Location lock resolution using the normal UI flow.
-            const lockedBreakdown='SCENE 01 — Sheru greets the village\nCHARACTER IDS: CHAR-001\nVOICE IDS: VOICE-001\nLOCATION ID: LOC-001\nDURATION: exactly 15 seconds\nCHARACTER LOG: CHAR-001 SHERU BHAI; preserve approved permanent identity and outfit.\nSTART STATE: SHERU BHAI stands on the village path; the silver key remains on the oak desk.\nACTION: SHERU BHAI walks along the village path and greets the camera.\nPROPS: NONE.\nEXPRESSIONS: Warm, confident greeting.\nDIALOGUE: CHAR-001 | VOICE-001 | SHERU BHAI: সবাই কেমন আছো?\nCAMERA: Medium tracking shot, eye-level.\nCONTINUITY: Keep SHERU BHAI identity, permanent outfit and village geography unchanged.';
             await page.locator('#storyTab').click();
             await page.waitForFunction(()=>document.querySelector('#storyView')?.classList.contains('active'));
+            await page.locator('#storyView details.workbox').first().evaluate(e=>{e.open=true});
+            // Exercise actual permanent Character / Voice / Location lock resolution using the normal UI flow.
+            const lockedStory='STORY TITLE: Sheru Greets the Village\nCAST: SHERU BHAI (CHAR-001 / VOICE-001).\nLOCATION: LOC-001 — Sunvale Valley main village.\nPROPS: NONE.\nCOMPLETE STORY: SHERU BHAI walks along the village path and greets the camera. He says সবাই কেমন আছো?\nEXACT DIALOGUE: CHAR-001 | VOICE-001 | SHERU BHAI: সবাই কেমন আছো?\n';
+            await page.locator('#clearStory').evaluate(el=>el.click());
+            await page.evaluate(t=>navigator.clipboard.writeText(t),lockedStory);
+            await page.locator('#pasteStory').evaluate(el=>el.click());
+            await page.waitForFunction(t=>document.querySelector('#storyInput').value===t,lockedStory);
+            await page.locator('#approveStory').click();
+            const lockedBreakdown='SCENE 01 — Sheru greets the village\nCHARACTER IDS: CHAR-001\nVOICE IDS: VOICE-001\nLOCATION ID: LOC-001\nDURATION: exactly 15 seconds\nSOURCE STORY BEATS: SHERU BHAI walks along the village path and greets the camera.\nCHARACTER LOG: CHAR-001 SHERU BHAI; preserve approved permanent identity and outfit.\nSTART STATE: SHERU BHAI stands on the village path; the silver key remains on the oak desk.\nACTION: SHERU BHAI walks along the village path and greets the camera.\nPROPS: NONE.\nEXPRESSIONS: Warm, confident greeting.\nDIALOGUE: CHAR-001 | VOICE-001 | SHERU BHAI: সবাই কেমন আছো?\nCAMERA: Medium tracking shot, eye-level.\nCONTINUITY: Keep SHERU BHAI identity, permanent outfit and village geography unchanged.';
             await page.locator('#breakdownBox').evaluate(e=>{e.open=false});
             await page.locator('#breakdownBox summary').click();
             await page.locator('#storyView details.workbox').first().evaluate(e=>{e.open=true});
@@ -180,7 +192,7 @@ jobs:
             await page.locator('#copyBreakdown').click();
             const episodeBreakdownCommandClip=await page.evaluate(()=>navigator.clipboard.readText());
             if(!episodeBreakdownCommandClip.trim()||!episodeBreakdownCommandClip.toUpperCase().includes('BREAKDOWN')) throw new Error('Episode COPY BREAKDOWN did not generate a breakdown command');
-            for(const required of ['APPROVED FULL STORY',approvedStory,'STORY FIDELITY','ADAPTIVE STORY-BASED RUNTIME VALIDATION','CHARACTER IDENTITY','LOCATION AND PROP IDENTITY LOCK','CHARACTER CONTINUITY','DIALOGUE INTEGRITY','REQUIRED SCENE FORMAT','CHARACTER LOG','PROPS:','EXPRESSIONS:','CAMERA','CONTINUITY']) if(!episodeBreakdownCommandClip.includes(required)) throw new Error('Episode COPY BREAKDOWN missing required content: '+required);
+            for(const required of ['APPROVED FULL STORY',lockedStory,'STORY FIDELITY','ADAPTIVE STORY-BASED RUNTIME VALIDATION','CHARACTER IDENTITY','LOCATION AND PROP IDENTITY LOCK','CHARACTER CONTINUITY','DIALOGUE INTEGRITY','REQUIRED SCENE FORMAT','CHARACTER LOG','PROPS:','EXPRESSIONS:','CAMERA','CONTINUITY']) if(!episodeBreakdownCommandClip.includes(required)) throw new Error('Episode COPY BREAKDOWN missing required content: '+required);
             if(episodeBreakdownCommandClip.includes('For a 3–5 minute episode, create 12–20 scenes, each exactly 15 seconds')) throw new Error('Episode COPY BREAKDOWN contains rigid runtime instruction');
             if(!episodeBreakdownCommandClip.includes('closing fence MUST be the absolute final content')) throw new Error('Episode COPY BREAKDOWN missing final code-block output rule');
             if(!episodeBreakdownCommandClip.includes('target 5,000 characters maximum')||!episodeBreakdownCommandClip.includes('absolute hard ceiling 5,000')) throw new Error('Episode COPY BREAKDOWN missing the shared prompt-length rule');
@@ -270,13 +282,18 @@ jobs:
             // Explicit Viral Shorts tests: story paste, breakdown command, generated breakdown paste,
             // scene build, scene command and final video-prompt clipboard.
             await page.evaluate(t=>navigator.clipboard.writeText(t),approvedStory);
-            await page.locator('#pasteStory').click();
-            await page.waitForFunction(t=>document.querySelector('#storyInput').value===t,approvedStory);
+            await page.locator('#pasteStory').evaluate(el=>el.click());
+            const approvedViralStory='STORY TITLE: The Silver Key Surprise\nSELECTED RUNTIME: 30 seconds — two scenes.\nCAST: SHERU BHAI (CHAR-001 / VOICE-001), ZAYAN (CHAR-007 / VOICE-007).\nLOCATION: LOC-001 — Sunvale Valley archive.\nPROPS: One silver key and one oak desk.\nCOMPLETE STORY: SHERU BHAI and ZAYAN enter the village archive. They find a silver key on the oak desk. SHERU BHAI says চাবিটা পেলাম! They return the silver key to the oak desk and smile.\nEXACT DIALOGUE: CHAR-001 | VOICE-001 | SHERU BHAI: চাবিটা পেলাম!\nBEAT CHECK: Hook — they enter; Escalation — find the key; Twist — the key is misplaced; Payoff — they return it and smile.\nSTORY COMPLETENESS CHECK: PASS — all actions, prop states and dialogue are explicit.';
+            await page.locator('#clearStory').evaluate(el=>el.click());
+            await page.evaluate(t=>navigator.clipboard.writeText(t),approvedViralStory);
+            await page.locator('#pasteStory').evaluate(el=>el.click());
+            await page.waitForFunction(t=>document.querySelector('#storyInput').value===t,approvedViralStory);
+            await page.locator('#approveStory').click();
             await page.locator('#copyBreakdown').click();
             const viralBreakdownCommandClip=await page.evaluate(()=>navigator.clipboard.readText());
             if(!viralBreakdownCommandClip.includes('VIRAL SHORT SCENE BREAKDOWN COMMAND')||!viralBreakdownCommandClip.includes('NO EPISODE CONTINUITY')||viralBreakdownCommandClip.includes('EPISODE HANDOFF')) throw new Error('Viral COPY BREAKDOWN did not generate standalone instructions');
             if(!viralBreakdownCommandClip.includes('GUEST-CHAR-S01-001')||!viralBreakdownCommandClip.includes('GUEST-VOICE-S01-001')||viralBreakdownCommandClip.includes('GUEST-CHAR-E01-001')) throw new Error('Viral COPY BREAKDOWN guest IDs are not short-scoped');
-            if(!viralBreakdownCommandClip.includes(approvedStory)||!viralBreakdownCommandClip.includes('30–45 seconds')||!viralBreakdownCommandClip.includes('cumulative timeline')) throw new Error('Viral COPY BREAKDOWN missing approved story or runtime/timeline rules');
+            if(!viralBreakdownCommandClip.includes(approvedViralStory)||!viralBreakdownCommandClip.includes('30–45 seconds')||!viralBreakdownCommandClip.includes('cumulative timeline')) throw new Error('Viral COPY BREAKDOWN missing approved story or runtime/timeline rules');
             if(!viralBreakdownCommandClip.includes('target 5,000 characters maximum')||!viralBreakdownCommandClip.includes('absolute hard ceiling 5,000')) throw new Error('Viral COPY BREAKDOWN missing the shared prompt-length rule');
             for(const required of ['CHARACTER IDS','VOICE IDS','LOCATION ID','DURATION','CHARACTER LOG','ACTION','PROPS','EXPRESSIONS','DIALOGUE','CAMERA','CONTINUITY','chronological']) if(!viralBreakdownCommandClip.includes(required)) throw new Error('Viral COPY BREAKDOWN missing required scene field/rule: '+required);
             if(!viralBreakdownCommandClip.includes('closing fence must be the final content')) throw new Error('Viral COPY BREAKDOWN missing final code-block output rule');
@@ -287,6 +304,7 @@ jobs:
             VOICE IDS: VOICE-001, VOICE-007
             LOCATION ID: LOC-001
             DURATION: exactly 15 seconds
+            SOURCE STORY BEATS: SHERU BHAI and ZAYAN enter the village archive. They find a silver key on the oak desk.
             CHARACTER LOG: SHERU BHAI and ZAYAN, same approved identities; ZAYAN wears his permanent royal-blue-and-white prince outfit.
             START STATE: SHERU BHAI and ZAYAN stand beside the oak desk; the silver key rests on the desk.
             ACTION: SHERU BHAI and ZAYAN find a silver key on the oak desk.
@@ -300,6 +318,7 @@ jobs:
             VOICE IDS: VOICE-001, VOICE-007
             LOCATION ID: LOC-001
             DURATION: exactly 15 seconds
+            SOURCE STORY BEATS: They return the silver key to the oak desk and smile.
             CHARACTER LOG: SHERU BHAI and ZAYAN, same approved identities; ZAYAN wears his permanent royal-blue-and-white prince outfit.
             START STATE: SHERU BHAI holds the same silver key beside the oak desk; ZAYAN stands to his left.
             ACTION: SHERU BHAI and ZAYAN return the silver key to the oak desk.
@@ -325,16 +344,16 @@ jobs:
             // Viral 45-second validation: exactly three 15-second scenes; reject one-scene shorts.
             const viral45Breakdown=[
               'SCENE 01 — Viral 45s opening','CHARACTER IDS: CHAR-001','VOICE IDS: VOICE-001','LOCATION ID: LOC-001',
-              'DURATION: EXACTLY 15 SECONDS','CHARACTER LOG: CHAR-001 SHERU BHAI; approved permanent identity and outfit.',
+              'DURATION: EXACTLY 15 SECONDS','SOURCE STORY BEATS: SHERU BHAI enters the village square.','CHARACTER LOG: CHAR-001 SHERU BHAI; approved permanent identity and outfit.',
               'START STATE: SHERU BHAI stands at the edge of the village square; the oak desk is empty.','ACTION: SHERU BHAI enters the village square.','PROPS: NONE.','EXPRESSIONS: Calm and alert.',
               'DIALOGUE: NONE','CAMERA: Wide establishing shot.','CONTINUITY: SHERU BHAI ends beside the village oak; the oak desk is empty.',
               'SCENE 02 — Viral 45s escalation','CHARACTER IDS: CHAR-001','VOICE IDS: VOICE-001','LOCATION ID: LOC-001',
-              'DURATION: EXACTLY 15 SECONDS','CHARACTER LOG: CHAR-001 SHERU BHAI; same approved identity and outfit.',
+              'DURATION: EXACTLY 15 SECONDS','SOURCE STORY BEATS: notices a silver key on the oak desk, picks it up to inspect it,','CHARACTER LOG: CHAR-001 SHERU BHAI; same approved identity and outfit.',
               'START STATE: SHERU BHAI ends beside the village oak; the oak desk is empty.','ACTION: SHERU BHAI notices a silver key on the oak desk.','PROPS: One silver key and the oak desk.',
               'EXPRESSIONS: Curious and focused.','DIALOGUE: NONE','CAMERA: Medium close-up.',
               'CONTINUITY: SHERU BHAI holds the same silver key in his right hand beside the oak desk.',
               'SCENE 03 — Viral 45s payoff','CHARACTER IDS: CHAR-001','VOICE IDS: VOICE-001','LOCATION ID: LOC-001',
-              'DURATION: EXACTLY 15 SECONDS','CHARACTER LOG: CHAR-001 SHERU BHAI; same approved identity and outfit.',
+              'DURATION: EXACTLY 15 SECONDS','SOURCE STORY BEATS: carefully returns it. He smiles with relief.','CHARACTER LOG: CHAR-001 SHERU BHAI; same approved identity and outfit.',
               'START STATE: SHERU BHAI holds the same silver key in his right hand beside the oak desk.','ACTION: SHERU BHAI returns the key to the desk and smiles.','PROPS: The same silver key and oak desk.',
               'EXPRESSIONS: Relieved and satisfied.','DIALOGUE: NONE','CAMERA: Medium shot.',
               'CONTINUITY: Final frame: the same key rests on the oak desk; SHERU BHAI stands beside it.',
@@ -347,14 +366,16 @@ jobs:
             await page.waitForFunction(()=>document.querySelector('#storyView')?.classList.contains('active'));
             await page.locator('#breakdownBox').evaluate(el=>{el.open=true});
             await page.locator('#clearBreakdown').click();
+            
+            const approved45Story='STORY TITLE: The Village Key\nSELECTED RUNTIME: 45 seconds — three scenes preserve all story beats.\nCAST: SHERU BHAI (CHAR-001 / VOICE-001).\nLOCATION: LOC-001 — Sunvale Valley main village.\nPROPS: One silver key and one oak desk.\nCOMPLETE STORY: SHERU BHAI enters the village square, notices a silver key on the oak desk, picks it up to inspect it, then realizes it belongs on the desk and carefully returns it. He smiles with relief.\nEXACT DIALOGUE: NONE — SILENT STORY.\nBEAT CHECK: Hook — SHERU enters; Escalation — he notices and inspects the key; Twist — the key belongs on the desk; Payoff — he returns it and smiles.\nSTORY COMPLETENESS CHECK: PASS — actions, prop transfers and final reaction are fully defined.';
+            await page.locator('#clearStory').evaluate(el=>el.click());
+            await page.evaluate(t=>navigator.clipboard.writeText(t),approved45Story);
+            await page.locator('#pasteStory').evaluate(el=>el.click());
+            await page.waitForFunction(t=>document.querySelector('#storyInput').value===t,approved45Story);
+             await page.locator('#approveStory').click();
             await page.evaluate(t=>navigator.clipboard.writeText(t),viral45Breakdown);
             await page.locator('#pasteBreakdown').click();
             await page.waitForFunction(t=>document.querySelector('#breakdownInput').value===t,viral45Breakdown);
-            const approved45Story='STORY TITLE: The Village Key\nSELECTED RUNTIME: 45 seconds — three scenes preserve all story beats.\nCAST: SHERU BHAI (CHAR-001 / VOICE-001).\nLOCATION: LOC-001 — Sunvale Valley main village.\nPROPS: One silver key and one oak desk.\nCOMPLETE STORY: SHERU BHAI enters the village square, notices a silver key on the oak desk, picks it up to inspect it, then realizes it belongs on the desk and carefully returns it. He smiles with relief.\nEXACT DIALOGUE: NONE — SILENT STORY.\nBEAT CHECK: Hook — SHERU enters; Escalation — he notices and inspects the key; Twist — the key belongs on the desk; Payoff — he returns it and smiles.\nSTORY COMPLETENESS CHECK: PASS — actions, prop transfers and final reaction are fully defined.';
-            await page.locator('#clearStory').click();
-            await page.evaluate(t=>navigator.clipboard.writeText(t),approved45Story);
-            await page.locator('#pasteStory').click();
-            await page.waitForFunction(t=>document.querySelector('#storyInput').value===t,approved45Story);
             await page.locator('#buildScenes').click();
             if(await page.locator('#sceneList .scene-item').count()!==3) throw new Error('Viral 45-second mode must build exactly three 15-second scenes');
             const invalidViralShort='SCENE 01 — Too short\nDURATION: EXACTLY 15 SECONDS\nACTION: SHERU BHAI stands still.';
@@ -401,7 +422,7 @@ jobs:
             const legacyBackup={
               episodes:[{
                 id:'legacy-episode-1',number:4,title:'Legacy Test Episode',story:'LEGACY STORY MUST SURVIVE',
-                breakdown:'LEGACY BREAKDOWN MUST SURVIVE',ratio:'16:9',videoType:'Long',sceneDuration:'15',
+                breakdown:'LEGACY BREAKDOWN MUST SURVIVE',seriesMemory:'LATEST APPROVED EPISODE HANDOFF — Episode 3 completed.',ratio:'16:9',videoType:'Long',sceneDuration:'15',
                 characters:[
                   {id:'CHAR-001',name:'OLD ROKO NAME',description:'OUTDATED CHARACTER LOCK'},
                   {id:'CUSTOM-CHAR-01',name:'User Custom Character',description:'Keep this custom entry'}
@@ -453,8 +474,8 @@ jobs:
             await page.locator('#storyTab').click();
             await page.waitForFunction(()=>document.querySelector('#storyView')?.classList.contains('active'));
             // Aspect Ratio remains selectable; scene duration is permanently locked to exactly 15 seconds.
-            await page.locator('#storyView details.workbox:not(#storyBox):not(#breakdownBox)').evaluate(el=>{el.open=true});
-            await page.waitForFunction(()=>document.querySelector('#storyView')?.classList.contains('active') && document.querySelector('#storyView details.workbox:not(#storyBox):not(#breakdownBox)')?.open===true && getComputedStyle(document.querySelector('#ratioSelect')).display!=='none');
+            await page.locator('#storyView details.workbox:not(#storyBox):not(#breakdownBox):not(#handoffBox)').evaluate(el=>{el.open=true});
+            await page.waitForFunction(()=>document.querySelector('#storyView')?.classList.contains('active') && document.querySelector('#storyView details.workbox:not(#storyBox):not(#breakdownBox):not(#handoffBox)')?.open===true && getComputedStyle(document.querySelector('#ratioSelect')).display!=='none');
             if(await page.locator('#videoTypeSelect').count()!==0) throw new Error('Removed VIDEO TYPE control is still visible in the UI');
             await page.locator('#ratioSelect').selectOption('16:9');
             await page.locator('#durationSelect').evaluate(el=>{if(!el.disabled||el.value!=='15') throw new Error('Scene duration must be locked to exactly 15 seconds')});
@@ -475,6 +496,7 @@ jobs:
             // Auto-save must retain story and breakdown after a fresh page load.
             await page.locator('#storyInput').evaluate(el=>{el.value='AUTOSAVE STORY PERSISTENCE';el.dispatchEvent(new Event('input',{bubbles:true}))});
             await page.locator('#breakdownInput').evaluate(el=>{el.value='SCENE 01 — COPY TEST\nCHARACTER IDS: CHAR-001\nVOICE IDS: VOICE-001\nLOCATION ID: LOC-001\nDIALOGUE: কী খবর?';el.dispatchEvent(new Event('input',{bubbles:true}))});
+            await page.locator('#approveStory').click();
             await page.waitForFunction(()=>{
               const e=JSON.parse(localStorage.getItem('animalverseStudio_premium_v2')||'{}').episodes?.[0];
               return e?.story==='AUTOSAVE STORY PERSISTENCE'&&e?.breakdown?.includes('COPY TEST');
@@ -515,8 +537,18 @@ jobs:
               return e?.ratio==='16:9'&&String(e?.sceneDuration)==='15';
             });
 
+            const episode2Handoff='LATEST APPROVED EPISODE HANDOFF — Episode 1 completed. MIRA is at the archive entrance; the oak desk and silver key remain in the archive. Preserve this exact canon.';
+            await page.locator('#clearHandoff').evaluate(el=>el.click());
+            await page.evaluate(t=>navigator.clipboard.writeText(t),episode2Handoff);
+            await page.locator('#pasteHandoff').evaluate(el=>el.click());
+            await page.waitForFunction(t=>document.querySelector('#handoffInput').value===t,episode2Handoff);
+            const episode2Story='STORY TITLE: MIRA Finds the Key\nCAST: MIRA (CHAR-008 / VOICE-008).\nLOCATION: LOC-001 — Sunvale Valley archive.\nPROPS: One silver key and one oak desk.\nCOMPLETE STORY: MIRA enters the quiet village archive. She walks to the oak desk and picks up the silver key.\nEXACT DIALOGUE: NONE.';
+            await page.evaluate(t=>navigator.clipboard.writeText(t),episode2Story);
+            await page.locator('#pasteStory').evaluate(el=>el.click());
+            await page.waitForFunction(t=>document.querySelector('#storyInput').value===t,episode2Story);
+            await page.locator('#approveStory').click();
             // Remaining controls: previous/next scene, prompt limit/counter, and clear buttons.
-            const twoScenes='SCENE 01 — First scene\nCHARACTER IDS: CHAR-008\nVOICE IDS: NONE\nLOCATION ID: LOC-001\nDURATION: EXACTLY 15 SECONDS\nCHARACTER LOG: CHAR-008 MIRA — approved permanent rabbit identity.\nSTART STATE: MIRA stands at the archive entrance; the oak desk is ahead.\nACTION: MIRA enters the library.\nPROPS: NONE.\nEXPRESSIONS: Curious.\nDIALOGUE: NONE\nCAMERA: Wide shot.\nCONTINUITY: MIRA ends beside the oak desk; the silver key remains on the desk.\nSCENE 02 — Second scene\nCHARACTER IDS: CHAR-008\nVOICE IDS: NONE\nLOCATION ID: LOC-001\nDURATION: EXACTLY 15 SECONDS\nCHARACTER LOG: CHAR-008 MIRA — same approved identity and outfit.\nSTART STATE: MIRA ends beside the oak desk; the silver key remains on the desk.\nACTION: MIRA picks up the silver key from the desk.\nPROPS: One silver key and the same oak desk.\nEXPRESSIONS: Focused and gentle.\nDIALOGUE: NONE\nCAMERA: Medium shot.\nCONTINUITY: MIRA ends holding the same silver key beside the desk.';
+            const twoScenes='SCENE 01 — First scene\nCHARACTER IDS: CHAR-008\nVOICE IDS: NONE\nLOCATION ID: LOC-001\nDURATION: EXACTLY 15 SECONDS\nSOURCE STORY BEATS: MIRA enters the quiet village archive.\nCHARACTER LOG: CHAR-008 MIRA — approved permanent rabbit identity.\nSTART STATE: MIRA stands at the archive entrance; the oak desk is ahead.\nACTION: MIRA enters the library.\nPROPS: NONE.\nEXPRESSIONS: Curious.\nDIALOGUE: NONE\nCAMERA: Wide shot.\nCONTINUITY: MIRA ends beside the oak desk; the silver key remains on the desk.\nSCENE 02 — Second scene\nCHARACTER IDS: CHAR-008\nVOICE IDS: NONE\nLOCATION ID: LOC-001\nDURATION: EXACTLY 15 SECONDS\nSOURCE STORY BEATS: She walks to the oak desk and picks up the silver key.\nCHARACTER LOG: CHAR-008 MIRA — same approved identity and outfit.\nSTART STATE: MIRA ends beside the oak desk; the silver key remains on the desk.\nACTION: MIRA picks up the silver key from the desk.\nPROPS: One silver key and the same oak desk.\nEXPRESSIONS: Focused and gentle.\nDIALOGUE: NONE\nCAMERA: Medium shot.\nCONTINUITY: MIRA ends holding the same silver key beside the desk.';
             await page.evaluate(t=>navigator.clipboard.writeText(t),twoScenes);
             await page.locator('#pasteBreakdown').click();
             await page.waitForFunction(()=>document.querySelector('#breakdownInput').value.includes('SCENE 02'));
@@ -577,11 +609,14 @@ jobs:
             if(await page.locator('#videoPrompt').inputValue()!=='') throw new Error('CLEAR VIDEO did not empty the prompt');
             await page.locator('#storyTab').click();
             await page.evaluate(()=>navigator.clipboard.writeText('STORY CLEAR BUTTON TEST'));
-            await page.locator('#pasteStory').click();
+            await page.locator('#pasteStory').evaluate(el=>el.click());
             await page.waitForFunction(()=>document.querySelector('#storyInput').value==='STORY CLEAR BUTTON TEST');
-            await page.locator('#clearStory').click();
+            await page.locator('#clearStory').evaluate(el=>el.click());
             if(await page.locator('#storyInput').inputValue()!=='') throw new Error('CLEAR STORY did not empty the story');
-            await page.locator('#clearBreakdown').click();
+            await page.evaluate(()=>navigator.clipboard.writeText('BREAKDOWN CLEAR BUTTON TEST'));
+            await page.locator('#pasteBreakdown').evaluate(el=>el.click());
+            await page.waitForFunction(()=>document.querySelector('#breakdownInput').value==='BREAKDOWN CLEAR BUTTON TEST');
+            await page.locator('#clearBreakdown').evaluate(el=>el.click());
             if(await page.locator('#breakdownInput').inputValue()!=='') throw new Error('CLEAR BREAKDOWN did not empty the breakdown');
 
             await page.evaluate(()=>window.confirm=()=>true);
@@ -727,6 +762,12 @@ jobs:
             qa.on('pageerror',e=>errors.push('QA: '+e.message));
             await qa.goto('http://127.0.0.1:4173/index.html');
             await qa.locator('#episodeSelect').selectOption('mode:episode');
+             await qa.evaluate(()=>window.confirm=()=>true);
+             const qaStory='STORY TITLE: Sheru QA Story\nCAST: SHERU BHAI (CHAR-001 / VOICE-001).\nLOCATION: LOC-001 — Sunvale Valley main village.\nPROPS: One silver key and one oak desk.\nCOMPLETE STORY: SHERU BHAI walks along the approved village path and greets the camera. SHERU BHAI says সবাই ভালো আছো? An unknown speaker asks এই কথাটি কার?\nEXACT DIALOGUE: CHAR-001 | VOICE-001 | SHERU BHAI: সবাই ভালো আছো?\nUNKNOWN SPEAKER: এই কথাটি কার?';
+             await qa.evaluate(t=>navigator.clipboard.writeText(t),qaStory);
+             await qa.locator('#pasteStory').evaluate(el=>el.click());
+             await qa.waitForFunction(t=>document.querySelector('#storyInput').value===t,qaStory);
+             await qa.locator('#approveStory').evaluate(el=>el.click());
             await qa.locator('#breakdownBox summary').click();
             const edgeBreakdown=[
               'SCENE 01 — Permanent Lock Edge Test',
@@ -734,6 +775,7 @@ jobs:
               'VOICE IDS: VOICE-001',
               'LOCATION ID: LOC-001',
               'DURATION: 99 seconds',
+               'SOURCE STORY BEATS: SHERU BHAI walks along the approved village path and greets the camera.',
               'CHARACTER LOG: CHAR-001 SHERU BHAI — approved permanent identity and outfit.',
               'START STATE: SHERU BHAI stands on the approved village path; the silver key remains on the oak desk.',
               'ACTION: SHERU BHAI walks along the approved village path and greets the camera.',
@@ -747,6 +789,7 @@ jobs:
               'VOICE IDS: NONE',
               'LOCATION ID: LOC-001',
               'DURATION: 1 second',
+               'SOURCE STORY BEATS: SHERU BHAI says সবাই ভালো আছো?',
               'CHARACTER LOG: CHAR-001 SHERU BHAI — same approved permanent identity and outfit.',
               'START STATE: SHERU BHAI ends beside the oak desk; the silver key remains visible on the desk.',
               'ACTION: SHERU BHAI pauses beside the same village path.',
@@ -796,6 +839,7 @@ jobs:
               'ACTION: An unknown guest enters the approved room.',
               'PROPS: A case marked VOICE-998 is placed on the table.',
               'EXPRESSIONS: Keep CHAR-998 identity details out of frame.',
+              'SOURCE STORY BEATS: An unknown speaker asks এই কথাটি কার?',
               'DIALOGUE: CHAR-999 | VOICE-999 | UNKNOWN SPEAKER: এই কথাটি কার?',
               'CAMERA: Static medium shot.',
               'CONTINUITY: Keep the room unchanged.'
