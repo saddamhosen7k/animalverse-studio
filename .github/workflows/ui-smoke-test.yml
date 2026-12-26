@@ -766,7 +766,7 @@ jobs:
             await qa.waitForFunction(t=>document.querySelector('#breakdownInput').value===t,validEdgeBreakdown);
             await qa.locator('#buildScenes').click();
             await qa.waitForFunction(()=>document.querySelectorAll('#sceneList .scene-item').length===2);
-            const edgeScenes=await qa.evaluate(()=>JSON.parse(localStorage.getItem('animalverseStudio_premium_v2')||'{}').episodes?.[0]?.scenes||[]);
+            const edgeScenes=await qa.evaluate(()=>{const d=JSON.parse(localStorage.getItem('animalverseStudio_premium_v2')||'{}');return d.episodes?.find(e=>e.id===d.activeId)?.scenes||[]});
             if(edgeScenes.length!==2) throw new Error('Multi-scene parser did not preserve both numbered scenes');
             if(edgeScenes[0].duration!=='15') throw new Error('Duration upper bound failed; expected 15 seconds, got '+edgeScenes[0].duration);
             if(edgeScenes[1].duration!=='15') throw new Error('Permanent 15-second scene-duration lock failed for Scene 02; expected 15 seconds, got '+edgeScenes[1].duration);
