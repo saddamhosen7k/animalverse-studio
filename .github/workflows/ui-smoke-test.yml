@@ -317,11 +317,22 @@ jobs:
             // Viral 45-second validation: exactly three 15-second scenes; reject one-scene shorts.
             const viral45Breakdown=[
               'SCENE 01 — Viral 45s opening','CHARACTER IDS: CHAR-001','VOICE IDS: VOICE-001','LOCATION ID: LOC-001',
-              'DURATION: EXACTLY 15 SECONDS','ACTION: SHERU BHAI enters the village square.','DIALOGUE: NONE',
+              'DURATION: EXACTLY 15 SECONDS','CHARACTER LOG: CHAR-001 SHERU BHAI; approved permanent identity and outfit.',
+              'ACTION: SHERU BHAI enters the village square.','PROPS: NONE.','EXPRESSIONS: Calm and alert.',
+              'DIALOGUE: NONE','CAMERA: Wide establishing shot.','CONTINUITY: SHERU BHAI ends beside the village oak.',
               'SCENE 02 — Viral 45s escalation','CHARACTER IDS: CHAR-001','VOICE IDS: VOICE-001','LOCATION ID: LOC-001',
-              'DURATION: EXACTLY 15 SECONDS','ACTION: SHERU BHAI notices a silver key on the table.','DIALOGUE: NONE',
+              'DURATION: EXACTLY 15 SECONDS','CHARACTER LOG: CHAR-001 SHERU BHAI; same approved identity and outfit.',
+              'ACTION: SHERU BHAI notices a silver key on the oak desk.','PROPS: One silver key and the oak desk.',
+              'EXPRESSIONS: Curious and focused.','DIALOGUE: NONE','CAMERA: Medium close-up.',
+              'CONTINUITY: SHERU BHAI holds the same silver key in his right hand.',
               'SCENE 03 — Viral 45s payoff','CHARACTER IDS: CHAR-001','VOICE IDS: VOICE-001','LOCATION ID: LOC-001',
-              'DURATION: EXACTLY 15 SECONDS','ACTION: SHERU BHAI returns the key and smiles.','DIALOGUE: NONE'
+              'DURATION: EXACTLY 15 SECONDS','CHARACTER LOG: CHAR-001 SHERU BHAI; same approved identity and outfit.',
+              'ACTION: SHERU BHAI returns the key to the desk and smiles.','PROPS: The same silver key and oak desk.',
+              'EXPRESSIONS: Relieved and satisfied.','DIALOGUE: NONE','CAMERA: Medium shot.',
+              'CONTINUITY: Final frame: the same key rests on the oak desk; SHERU BHAI stands beside it.',
+              'FINAL TIMELINE & RUNTIME VERIFICATION',
+              'TIMELINE: 00:00–00:15 | 15 SECONDS','TIMELINE: 00:15–00:30 | 15 SECONDS','TIMELINE: 00:30–00:45 | 15 SECONDS',
+              'TOTAL SCENES: 3','TOTAL RUNTIME: EXACTLY 45 SECONDS','VERIFICATION: 3 × 15 seconds = 45 seconds.'
             ].join('\n');
             await page.evaluate(()=>window.confirm=()=>true);
             await page.locator('#storyTab').click();
@@ -331,6 +342,10 @@ jobs:
             await page.evaluate(t=>navigator.clipboard.writeText(t),viral45Breakdown);
             await page.locator('#pasteBreakdown').click();
             await page.waitForFunction(t=>document.querySelector('#breakdownInput').value===t,viral45Breakdown);
+            const approved45Story='STORY TITLE: The Village Key\nSELECTED RUNTIME: 45 seconds — three scenes preserve all story beats.\nCAST: SHERU BHAI (CHAR-001 / VOICE-001).\nLOCATION: LOC-001 — Sunvale Valley main village.\nPROPS: One silver key and one oak desk.\nCOMPLETE STORY: SHERU BHAI enters the village square, notices a silver key on the oak desk, picks it up to inspect it, then realizes it belongs on the desk and carefully returns it. He smiles with relief.\nEXACT DIALOGUE: NONE — SILENT STORY.\nBEAT CHECK: Hook — SHERU enters; Escalation — he notices and inspects the key; Twist — the key belongs on the desk; Payoff — he returns it and smiles.\nSTORY COMPLETENESS CHECK: PASS — actions, prop transfers and final reaction are fully defined.';
+            await page.evaluate(t=>navigator.clipboard.writeText(t),approved45Story);
+            await page.locator('#pasteStory').click();
+            await page.waitForFunction(t=>document.querySelector('#storyInput').value===t,approved45Story);
             await page.locator('#buildScenes').click();
             if(await page.locator('#sceneList .scene-item').count()!==3) throw new Error('Viral 45-second mode must build exactly three 15-second scenes');
             const invalidViralShort='SCENE 01 — Too short\nDURATION: EXACTLY 15 SECONDS\nACTION: SHERU BHAI stands still.';
