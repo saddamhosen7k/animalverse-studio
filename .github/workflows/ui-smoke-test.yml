@@ -102,13 +102,13 @@ jobs:
 
             // The app intentionally uses read-only textareas populated by its PASTE buttons.
             await page.locator('#storyBox summary').click();
-            const approvedStory="A small rabbit enters a quiet library. It notices a silver key on an oak desk. The key remains on the desk while the rabbit looks curious, not frightened.";
+            const approvedStory="STORY TITLE: The Silver Key\nSELECTED RUNTIME: 30 seconds — two scenes preserve the complete action.\nCAST: MIRA (CHAR-008 / VOICE-008).\nLOCATION: LOC-001 — Sunvale Valley, main village oak.\nPROPS: One silver key and one oak desk; the key remains on the desk.\nCOMPLETE STORY: MIRA enters the quiet village archive, notices a silver key on the oak desk, carefully picks it up, realizes it belongs in the archive box, and returns it to the same place. She smiles with relief.\nEXACT DIALOGUE: NONE — SILENT STORY.\nBEAT CHECK: Hook — MIRA spots the key; Escalation — she checks it; Twist — it is the archive key she was asked to return; Payoff — she places it safely back.\nSTORY COMPLETENESS CHECK: PASS — all actions, prop states, speaker status and ending reaction are specified.";
             await page.evaluate(t=>navigator.clipboard.writeText(t),approvedStory);
             await page.locator('#pasteStory').click();
             await page.waitForFunction(t=>document.querySelector('#storyInput').value===t,approvedStory);
 
             await page.locator('#breakdownBox summary').click();
-            await page.evaluate(()=>navigator.clipboard.writeText('SCENE 01 — Opening\nCHARACTER IDS: CHAR-008\nVOICE IDS: NONE\nLOCATION ID: LOC-001\nDURATION: EXACTLY 15 SECONDS\nCHARACTER LOG: CHAR-008 MIRA — approved permanent rabbit identity.\nACTION: MIRA enters a quiet library.\nPROPS: The silver key is not yet shown as missing.\nThe key remains on the oak desk.\nEXPRESSIONS: MIRA looks curious, not frightened.\nDIALOGUE: No dialogue.\nCAMERA: Wide shot.'));
+            await page.evaluate(()=>navigator.clipboard.writeText('SCENE 01 — Opening\nCHARACTER IDS: CHAR-008\nVOICE IDS: NONE\nLOCATION ID: LOC-001\nDURATION: EXACTLY 15 SECONDS\nCHARACTER LOG: CHAR-008 MIRA — approved permanent rabbit identity.\nACTION: MIRA enters a quiet library.\nPROPS: The silver key is not yet shown as missing.\nThe key remains on the oak desk.\nEXPRESSIONS: MIRA looks curious, not frightened.\nDIALOGUE: No dialogue.\nCAMERA: Wide shot.\nCONTINUITY: MIRA ends beside the oak desk; the silver key remains on the desk in its original position.'));
             await page.locator('#pasteBreakdown').click();
             await page.waitForFunction(()=>document.querySelector('#breakdownInput').value.includes('SCENE 01'));
 
@@ -275,7 +275,7 @@ jobs:
             EXPRESSIONS: Calm and satisfied.
             DIALOGUE: NONE
             CAMERA: Close-up then medium shot.
-            CONTINUITY: The same key remains visible and ends on the oak desk.`;
+            CONTINUITY: The same key remains visible and ends on the oak desk.\n\nFINAL TIMELINE & RUNTIME VERIFICATION\nTIMELINE: 00:00–00:15 | 15 SECONDS\nTIMELINE: 00:15–00:30 | 15 SECONDS\nTOTAL SCENES: 2\nTOTAL RUNTIME: EXACTLY 30 SECONDS\nVERIFICATION: 2 × 15 seconds = 30 seconds.`;
             await page.evaluate(t=>navigator.clipboard.writeText(t),viralBreakdown);
             await page.locator('#pasteBreakdown').click();
             await page.waitForFunction(()=>document.querySelector('#breakdownInput').value.includes('SCENE 01'));
