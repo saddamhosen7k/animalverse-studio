@@ -474,8 +474,8 @@ jobs:
             await page.locator('#storyTab').click();
             await page.waitForFunction(()=>document.querySelector('#storyView')?.classList.contains('active'));
             // Aspect Ratio remains selectable; scene duration is permanently locked to exactly 15 seconds.
-            await page.locator('#storyView details.workbox:not(#storyBox):not(#breakdownBox)').evaluate(el=>{el.open=true});
-            await page.waitForFunction(()=>document.querySelector('#storyView')?.classList.contains('active') && document.querySelector('#storyView details.workbox:not(#storyBox):not(#breakdownBox)')?.open===true && getComputedStyle(document.querySelector('#ratioSelect')).display!=='none');
+            await page.locator('#storyView details.workbox:not(#storyBox):not(#breakdownBox):not(#handoffBox)').evaluate(el=>{el.open=true});
+            await page.waitForFunction(()=>document.querySelector('#storyView')?.classList.contains('active') && document.querySelector('#storyView details.workbox:not(#storyBox):not(#breakdownBox):not(#handoffBox)')?.open===true && getComputedStyle(document.querySelector('#ratioSelect')).display!=='none');
             if(await page.locator('#videoTypeSelect').count()!==0) throw new Error('Removed VIDEO TYPE control is still visible in the UI');
             await page.locator('#ratioSelect').selectOption('16:9');
             await page.locator('#durationSelect').evaluate(el=>{if(!el.disabled||el.value!=='15') throw new Error('Scene duration must be locked to exactly 15 seconds')});
